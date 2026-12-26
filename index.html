@@ -1,0 +1,2245 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BK — Visual Media Notes Board</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          boxShadow: {
+            keep: '0 1px 2px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.06)',
+            'keep-lg': '0 4px 16px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =================================================================
+       CUSTOM STYLES: Accordions, Keep Palette, Clamp Helpers & Polish
+    ================================================================= */
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100%;
+    }
+    html {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    @media (max-width: 639px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Smooth CSS grid-row accordion animation */
+    .mk-accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .mk-accordion-content.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .mk-accordion-inner {
+      overflow: hidden;
+      min-height: 0;
+      visibility: hidden;
+      transition: visibility 0s linear 0.25s;
+    }
+    .mk-accordion-content.is-open > .mk-accordion-inner {
+      visibility: visible;
+      transition: visibility 0s linear 0s;
+    }
+    .mk-chevron {
+      transition: transform 0.22s ease;
+    }
+    .mk-chevron.is-open {
+      transform: rotate(180deg);
+    }
+
+    /* Multi-line text clamps */
+    .mk-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .mk-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .mk-clamp-4 {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Shimmer loading placeholder for images */
+    @keyframes mkShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .mk-shimmer {
+      background: linear-gradient(90deg, rgba(148,163,184,0.16) 25%, rgba(148,163,184,0.32) 50%, rgba(148,163,184,0.16) 75%);
+      background-size: 200% 100%;
+      animation: mkShimmer 1.4s ease-in-out infinite;
+    }
+
+    /* Google Keep pastel note surfaces (light & dark mode) */
+    .mk-note-default { background-color: #ffffff; border-color: #e2e8f0; }
+    .mk-note-coral   { background-color: #faafa8; border-color: #f2948b; }
+    .mk-note-peach   { background-color: #f39f76; border-color: #e8895b; }
+    .mk-note-sand    { background-color: #fff8b8; border-color: #efe27e; }
+    .mk-note-mint    { background-color: #e2f6d3; border-color: #c2e5a9; }
+    .mk-note-sage    { background-color: #b4ddd3; border-color: #90c9bc; }
+    .mk-note-fog     { background-color: #d4e4ed; border-color: #b4cfe0; }
+    .mk-note-storm   { background-color: #aeccdc; border-color: #8cb6cc; }
+    .mk-note-dusk    { background-color: #d3bfdb; border-color: #bfa1cc; }
+    .mk-note-blossom { background-color: #f6e2dd; border-color: #e8c4bc; }
+    .mk-note-clay    { background-color: #e9e3d4; border-color: #d6cbb3; }
+    .mk-note-chalk   { background-color: #efeff1; border-color: #d8d8df; }
+
+    html.dark .mk-note-default { background-color: #1e293b; border-color: #334155; }
+    html.dark .mk-note-coral   { background-color: #5c2b29; border-color: #7c3b38; }
+    html.dark .mk-note-peach   { background-color: #614a19; border-color: #836423; }
+    html.dark .mk-note-sand    { background-color: #635d19; border-color: #857d24; }
+    html.dark .mk-note-mint    { background-color: #264d3b; border-color: #346950; }
+    html.dark .mk-note-sage    { background-color: #16504b; border-color: #1f6b64; }
+    html.dark .mk-note-fog     { background-color: #2d555e; border-color: #3b6f7a; }
+    html.dark .mk-note-storm   { background-color: #284255; border-color: #365972; }
+    html.dark .mk-note-dusk    { background-color: #472e5b; border-color: #603f7a; }
+    html.dark .mk-note-blossom { background-color: #6c394f; border-color: #8d4b68; }
+    html.dark .mk-note-clay    { background-color: #4b443a; border-color: #665c4e; }
+    html.dark .mk-note-chalk   { background-color: #232427; border-color: #3a3d42; }
+
+    /* Compact custom scrollbars */
+    .mk-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .mk-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 999px;
+    }
+    .mk-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- ===============================================================
+       STICKY TWO-ROW HEADER (Row 1: 56px, Row 2: 52px, border: 1px => 109px)
+  ================================================================ -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <!-- Row 1: Menu toggle, Brand, Action Buttons -->
+    <div class="h-14 px-3 sm:px-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          id="btn-sidebar-toggle"
+          type="button"
+          aria-label="Toggle sidebar"
+          class="min-w-[44px] min-h-[44px] p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 flex items-center justify-center"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <path stroke-linecap="round" d="M8 4v16M16 4v16M3 10h5M16 10h5M3 14h5M16 14h5" />
+            </svg>
+          </div>
+          <div class="flex flex-col leading-tight min-w-0">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">BK</span>
+            <span class="hidden sm:block text-[10px] font-medium text-slate-500 dark:text-slate-400 -mt-0.5">Visual Media Notes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Live Background Queue Indicator -->
+        <div
+          id="queue-pill"
+          class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-medium"
+        >
+          <svg class="w-3.5 h-3.5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3.5a4.5 4.5 0 00-4.5 4.5H4z"></path>
+          </svg>
+          <span id="queue-pill-text">Fetching...</span>
+        </div>
+
+        <!-- Unified Import / Export Button -->
+        <button
+          id="btn-import-export"
+          type="button"
+          title="Import & Export"
+          class="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-3 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+          <span class="hidden sm:inline">Import / Export</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          title="Toggle light/dark mode"
+          aria-label="Toggle light/dark mode"
+          class="min-w-[44px] min-h-[44px] p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center"
+        >
+          <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+
+        <!-- Settings Button -->
+        <button
+          id="btn-settings"
+          type="button"
+          title="Settings"
+          aria-label="Settings"
+          class="min-w-[44px] min-h-[44px] p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Full-width centered search bar -->
+    <div class="px-3 sm:px-4 pb-2.5 pt-1 flex items-center justify-center">
+      <div class="relative w-full max-w-2xl">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search..."
+          class="w-full min-h-[44px] pl-10 pr-14 py-2 rounded-full bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-amber-400 focus:bg-white dark:focus:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none shadow-sm transition-all"
+        />
+        <span id="search-kbd" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-semibold text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">/</span>
+        <button
+          id="btn-search-clear"
+          type="button"
+          aria-label="Clear search"
+          class="hidden min-w-[36px] min-h-[36px] p-2 rounded-full text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 absolute right-1.5 top-1/2 -translate-y-1/2 transition-colors flex items-center justify-center"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 top-[109px] z-20 bg-black/40 hidden lg:hidden"></div>
+
+  <!-- ===============================================================
+       MAIN SHELL (Offset by 109px two-row header)
+  ================================================================ -->
+  <div class="pt-[109px] flex min-h-screen w-full">
+    <!-- Collapsible Left Sidebar -->
+    <aside
+      id="sidebar"
+      class="fixed top-[109px] bottom-0 left-0 z-30 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform transition-transform duration-200 -translate-x-full lg:translate-x-0"
+    >
+      <nav class="flex-1 overflow-y-auto mk-scroll p-3 space-y-2" aria-label="Filters">
+        <!-- Standalone Home Link -->
+        <div id="sidebar-home-wrap"></div>
+
+        <!-- Sidebar Accordion: Labels (merged Browse + Labels) -->
+        <div class="rounded-xl border border-slate-100 dark:border-slate-800/80 overflow-hidden">
+          <button
+            type="button"
+            data-sb-group="labels"
+            class="w-full px-3 py-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+          >
+            <span>Labels <span id="sb-labels-count" class="ml-1 opacity-70">0</span></span>
+            <svg class="w-3.5 h-3.5 mk-chevron is-open" data-sb-chevron="labels" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="sb-group-labels" class="mk-accordion-content is-open">
+            <div class="mk-accordion-inner">
+              <div class="px-1.5 pb-1.5 space-y-0.5" id="sidebar-browse-list"></div>
+              <div class="px-1.5 pb-1.5 space-y-0.5 border-t border-slate-100 dark:border-slate-800/80 pt-1.5" id="sidebar-labels-list"></div>
+              <div class="px-2 pb-2 space-y-1.5">
+                <div class="flex gap-1">
+                  <input id="sb-add-label-input" type="text" placeholder="Add label..." class="flex-1 min-w-0 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-[11px] outline-none focus:border-amber-400" />
+                  <button id="sb-add-label-btn" type="button" class="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 text-[11px] font-bold shrink-0">+</button>
+                </div>
+                <div class="flex gap-1">
+                  <button id="sb-labels-undo" type="button" disabled class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Undo</button>
+                  <button id="sb-labels-redo" type="button" disabled class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Redo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Accordion: Collections -->
+        <div class="rounded-xl border border-slate-100 dark:border-slate-800/80 overflow-hidden">
+          <button
+            type="button"
+            data-sb-group="collections"
+            class="w-full px-3 py-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+          >
+            <span>Collections</span>
+            <svg class="w-3.5 h-3.5 mk-chevron is-open" data-sb-chevron="collections" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="sb-group-collections" class="mk-accordion-content is-open">
+            <div class="mk-accordion-inner px-1.5 pb-1.5 space-y-0.5" id="sidebar-collections-list"></div>
+          </div>
+        </div>
+
+        <!-- Card Accordion Expand / Collapse Control -->
+        <div class="flex gap-1.5 pt-1">
+          <button
+            id="sb-expand-all"
+            type="button"
+            class="flex-1 py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Expand all
+          </button>
+          <button
+            id="sb-collapse-all"
+            type="button"
+            class="flex-1 py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Collapse all
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 lg:pl-64 w-full max-w-full min-w-0 overflow-x-hidden">
+      <div class="w-full max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5 overflow-x-hidden">
+        <!-- Quick Add Box -->
+        <form id="quick-add-box" class="w-full max-w-2xl mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-keep overflow-hidden transition-shadow focus-within:shadow-keep-lg">
+          <div class="flex items-center px-3.5 py-2.5 gap-2">
+            <input
+              id="qa-title"
+              type="text"
+              placeholder="Add movie, series, or person..."
+              class="flex-1 min-w-0 min-h-[44px] bg-transparent text-base sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none"
+            />
+            <button type="submit" class="min-h-[44px] min-w-[64px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold shrink-0 transition-colors">Add</button>
+          </div>
+          <div id="qa-expanded" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div class="grid grid-cols-1 gap-2">
+              <select id="qa-category" class="hidden rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400">
+                <option value="auto">Auto-detect</option>
+                <option value="movie">Movies</option>
+                <option value="series">Series</option>
+                <option value="actor">Actors</option>
+                <option value="actress">Actresses</option>
+              </select>
+              <div class="flex flex-col sm:flex-row gap-2 min-w-0">
+                <input id="qa-labels" type="text" placeholder="Labels (comma-separated)..." class="flex-1 min-w-0 min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-base sm:text-xs outline-none focus:border-amber-400" />
+                <select id="qa-existing-label" title="Add existing label" class="w-full sm:max-w-[140px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-base sm:text-xs outline-none focus:border-amber-400">
+                  <option value="__new__">+ label</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="qa-image-url" type="url" placeholder="Optional Image URL (https://...)" class="min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-base sm:text-xs outline-none focus:border-amber-400" />
+              <input id="qa-source-url" type="url" placeholder="Optional Details Link (https://...)" class="min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-base sm:text-xs outline-none focus:border-amber-400" />
+            </div>
+            <div class="flex justify-end">
+              <button id="qa-close" type="button" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Close</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Active Filter Banner -->
+        <div id="filter-banner" class="flex flex-wrap items-center gap-2 text-xs"></div>
+
+        <!-- Board Grid Container -->
+        <div id="board-container" class="space-y-6"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-16 text-center space-y-3">
+          <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No items match your current view.</p>
+          <button id="empty-clear-btn" type="button" class="hidden px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90">Clear filters</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Color Picker Popover -->
+  <div id="color-popover" class="hidden fixed z-50 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl grid grid-cols-6 gap-1.5"></div>
+
+  <!-- Undo Delete Toast -->
+  <div id="undo-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xl text-xs font-semibold">
+    <span id="undo-toast-text">Item deleted</span>
+    <button id="undo-toast-btn" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold transition-colors">Undo</button>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center">
+    <div id="dm-surface" class="w-full max-w-3xl max-h-[92vh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden mk-note-default" role="dialog" aria-modal="true">
+      <div class="px-5 py-3.5 border-b border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
+        <span id="dm-category-badge" class="px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px] font-bold uppercase tracking-wider">movie</span>
+        <div class="flex items-center gap-1.5">
+          <button id="dm-refetch-btn" type="button" class="px-2.5 py-1 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 text-xs font-semibold">Refresh TMDB</button>
+          <button id="dm-close" type="button" aria-label="Close" class="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-5 overflow-y-auto mk-scroll grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-5 relative">
+        <div id="dm-loading" class="hidden absolute inset-0 z-10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm items-center justify-center text-xs font-bold">Fetching from TMDB...</div>
+        <div class="space-y-2">
+          <div id="dm-image-wrap" class="aspect-[2/3] w-full rounded-2xl overflow-hidden bg-black/10 dark:bg-black/30"></div>
+          <button id="dm-toggle-img-url" type="button" class="w-full py-1.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 text-xs font-semibold">Change image URL</button>
+          <div id="dm-img-url-panel" class="hidden space-y-1.5">
+            <input id="dm-image-url-input" type="url" placeholder="https://..." class="w-full rounded-xl bg-white/80 dark:bg-slate-900/80 border border-black/15 dark:border-white/15 px-2.5 py-1.5 text-xs outline-none" />
+            <div class="flex gap-1.5">
+              <button id="dm-image-url-save" type="button" class="flex-1 py-1 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold">Save</button>
+              <button id="dm-image-url-clear" type="button" class="px-2.5 py-1 rounded-lg bg-black/10 text-xs font-semibold">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-3 min-w-0">
+          <input id="dm-title-input" type="text" class="w-full bg-transparent text-xl font-bold outline-none border-b border-transparent focus:border-amber-400 pb-0.5" />
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="dm-category-select" class="rounded-lg bg-black/10 dark:bg-white/10 px-2 py-1 font-semibold outline-none"></select>
+            <input id="dm-year-input" type="text" placeholder="Year" class="w-24 rounded-lg bg-black/10 dark:bg-white/10 px-2 py-1 font-semibold outline-none" />
+            <span id="dm-rating" class="px-2 py-1 rounded-lg bg-amber-400/30 font-bold">—</span>
+          </div>
+          <p id="dm-summary" class="text-sm opacity-85 leading-relaxed"></p>
+          <div id="dm-error-box" class="hidden p-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+            <span id="dm-error-text"></span>
+          </div>
+          <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="dm-source-url-input" class="text-[11px] font-bold uppercase tracking-wider opacity-70">Details / Source Link</label>
+              <a id="dm-source-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-bold text-amber-600 dark:text-amber-300 hover:underline">Open link ↗</a>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="dm-source-url-input" type="url" placeholder="https://..." class="flex-1 min-w-0 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-black/15 dark:border-white/15 px-2.5 py-1.5 text-xs outline-none" />
+              <button id="dm-source-url-save" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold">Save</button>
+              <button id="dm-source-url-clear" type="button" class="px-2.5 py-1.5 rounded-xl bg-black/10 text-xs font-semibold">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ===============================================================
+       SETTINGS MODAL (TMDB API Key + Refresh All)
+  ================================================================ -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center">
+    <div
+      class="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Settings"
+    >
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Settings</h2>
+        <button id="set-close" type="button" aria-label="Close settings" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto mk-scroll">
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">TMDB API Key</p>
+          <div class="flex gap-2">
+            <input
+              id="set-tmdb-key"
+              type="password"
+              autocomplete="off"
+              placeholder="Paste your TMDB v3 API key..."
+              class="flex-1 min-w-0 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-400"
+            />
+            <button id="set-tmdb-toggle" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Show</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="set-tmdb-save" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-sm transition-colors">Save key</button>
+            <button id="set-tmdb-test" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity">Test</button>
+            <button id="set-tmdb-remove" type="button" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors">Remove</button>
+          </div>
+          <p id="set-tmdb-status" class="text-xs text-slate-500 dark:text-slate-400 min-h-[16px]"></p>
+        </div>
+
+        <!-- Tools Section -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tools</p>
+          <button id="set-refresh-all" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 transition-colors">
+            Refresh all posters from TMDB
+          </button>
+          <p class="text-[11px] text-slate-400">Keys stay strictly on your device and are never included in exports. Adult results are enabled (<code class="font-mono">include_adult=true</code>).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ===============================================================
+       IMPORT / EXPORT MODAL
+  ================================================================ -->
+  <div id="io-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center">
+    <div
+      class="w-full max-w-md max-h-[90vh] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Import and Export"
+    >
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Import / Export</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Save a copy of your list or add items back anytime.</p>
+        </div>
+        <button id="io-close" type="button" aria-label="Close Import/Export" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto mk-scroll">
+        <!-- Step 1: Save a Copy -->
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Save your list</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="io-export-json" type="button" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-sm transition-colors">Download backup</button>
+            <button id="io-export-csv" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 transition-colors">Excel / Sheets</button>
+          </div>
+          <button id="io-copy-json" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-opacity">Copy list as text</button>
+          <p id="io-export-status" class="text-xs text-slate-500 dark:text-slate-400 min-h-[16px]"></p>
+        </div>
+
+        <!-- Step 2: Add Items Back -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Add items to your list</p>
+
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-amber-400 cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+            </svg>
+            <span>Choose a backup file (.json or .csv)</span>
+            <input id="io-file-input" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+          </label>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="io-paste-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Or paste names (one per line)</label>
+              <button id="io-paste-clear" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500">Clear</button>
+            </div>
+            <textarea id="io-paste-input" rows="3" placeholder="Paste names here..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-400"></textarea>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="io-import-merge" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-sm transition-colors">Add to my list</button>
+            <button id="io-import-replace" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors">Replace all</button>
+          </div>
+          <p id="io-import-status" class="text-xs text-slate-500 dark:text-slate-400 min-h-[16px]"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Full Working MediaKeep Script (TMDB-only + Manual Image & Source URLs) -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mediakeep_state_v2';
+      const KEYS_STORAGE_KEY = 'mediakeep_tmdb_key_v1';
+
+      // Safe localStorage wrapper with in-memory fallback for restricted iframes (e.g., Google Sites)
+      const memoryStorage = new Map();
+      const safeStorage = {
+        getItem(key) {
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              return window.localStorage.getItem(key);
+            }
+          } catch (e) {}
+          return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+        },
+        setItem(key, value) {
+          const strVal = String(value);
+          memoryStorage.set(key, strVal);
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.setItem(key, strVal);
+            }
+          } catch (e) {}
+        },
+        removeItem(key) {
+          memoryStorage.delete(key);
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.removeItem(key);
+            }
+          } catch (e) {}
+        }
+      };
+
+      let colorTargetId = null;
+      let activeModalId = null;
+      let lastDeleted = null;
+      let undoToastTimer = null;
+      let lastImportFileName = '';
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function uid() {
+        return 'mk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', !!state.dark);
+        const moon = $('icon-moon');
+        const sun = $('icon-sun');
+        if (moon && sun) {
+          moon.classList.toggle('hidden', !!state.dark);
+          sun.classList.toggle('hidden', !state.dark);
+        }
+      }
+
+      const STARTER_ITEMS = [
+        { id: 'st-1', title: 'Inception', year: '2010', category: 'movie', labels: ['movie', 'sci-fi'], selected: false, pinned: true, archived: false, color: 'fog', imageUrl: '', sourceUrl: '', summary: 'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a CEO.', rating: '8.8', note: 'Rewatch in 4K' },
+        { id: 'st-2', title: 'Breaking Bad', year: '2008–2013', category: 'series', labels: ['series', 'crime'], selected: true, pinned: true, archived: false, color: 'mint', imageUrl: '', sourceUrl: '', summary: 'A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student.', rating: '9.5', note: '' },
+        { id: 'st-3', title: 'Interstellar', year: '2014', category: 'movie', labels: ['movie', 'sci-fi'], selected: true, pinned: false, archived: false, color: 'storm', imageUrl: '', sourceUrl: '', summary: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity\'s survival.', rating: '8.7', note: '' },
+        { id: 'st-4', title: 'Cillian Murphy', year: '', category: 'actor', labels: ['actor'], selected: false, pinned: false, archived: false, color: 'clay', imageUrl: '', sourceUrl: '', summary: 'Irish actor known for Peaky Blinders, Oppenheimer, and collaborations with Christopher Nolan.', rating: '', note: '' },
+        { id: 'st-5', title: 'Dark', year: '2017–2020', category: 'series', labels: ['series', 'mystery'], selected: false, pinned: false, archived: false, color: 'dusk', imageUrl: '', sourceUrl: '', summary: 'A family saga with a supernatural twist, set in a German town where the disappearance of two young children exposes double lives.', rating: '8.7', note: '' },
+        { id: 'st-6', title: 'Dune', year: '2021', category: 'movie', labels: ['movie', 'sci-fi'], selected: false, pinned: false, archived: false, color: 'sand', imageUrl: '', sourceUrl: '', summary: 'Paul Atreides arrives on Arrakis after his father accepts the stewardship of the dangerous planet.', rating: '8.0', note: '' },
+        { id: 'st-7', title: 'Zendaya', year: '', category: 'actress', labels: ['actress'], selected: false, pinned: false, archived: false, color: 'blossom', imageUrl: '', sourceUrl: '', summary: 'American actress and singer known for Euphoria, Dune, and the Spider-Man film series.', rating: '', note: '' },
+        { id: 'st-8', title: 'The Bear', year: '2022–', category: 'series', labels: ['series', 'drama'], selected: false, pinned: false, archived: false, color: 'peach', imageUrl: '', sourceUrl: '', summary: 'A young chef from the fine dining world returns to Chicago to run his family\'s sandwich shop.', rating: '8.6', note: '' },
+        { id: 'st-9', title: 'Parasite', year: '2019', category: 'movie', labels: ['movie', 'thriller'], selected: true, pinned: false, archived: false, color: 'sage', imageUrl: '', sourceUrl: '', summary: 'Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.', rating: '8.5', note: '' }
+      ];
+
+      const COLORS = [
+        { id: 'default', label: 'Default', hex: '#ffffff' },
+        { id: 'coral', label: 'Coral', hex: '#faafa8' },
+        { id: 'peach', label: 'Peach', hex: '#f39f76' },
+        { id: 'sand', label: 'Sand', hex: '#fff8b8' },
+        { id: 'mint', label: 'Mint', hex: '#e2f6d3' },
+        { id: 'sage', label: 'Sage', hex: '#b4ddd3' },
+        { id: 'fog', label: 'Fog', hex: '#d4e4ed' },
+        { id: 'storm', label: 'Storm', hex: '#aeccdc' },
+        { id: 'dusk', label: 'Dusk', hex: '#d3bfdb' },
+        { id: 'blossom', label: 'Blossom', hex: '#f6e2dd' },
+        { id: 'clay', label: 'Clay', hex: '#e9e3d4' },
+        { id: 'chalk', label: 'Chalk', hex: '#efeff1' }
+      ];
+
+      let state = {
+        items: [],
+        filter: 'all', // all, movie, series, actor, actress, selected, pinned, archived
+        activeLabel: null,
+        search: '',
+        dark: false,
+        tmdbKey: '',
+        customCategories: [],
+        hiddenCategories: [],
+        customLabels: []
+      };
+
+      const browseHistory = { undo: [], redo: [] };
+      const labelsHistory = { undo: [], redo: [] };
+
+      const DEFAULT_CATEGORIES = [];
+
+      function getAllCategories() {
+        const hidden = new Set(state.hiddenCategories || []);
+        return [
+          ...DEFAULT_CATEGORIES.filter((c) => !hidden.has(c.id)),
+          ...(state.customCategories || [])
+        ];
+      }
+
+      function snapshotBrowse() {
+        return JSON.stringify({
+          customCategories: state.customCategories || [],
+          hiddenCategories: state.hiddenCategories || [],
+          filter: state.filter,
+          itemCategories: state.items.map((i) => [i.id, i.category])
+        });
+      }
+
+      function applyBrowseSnapshot(raw) {
+        const s = JSON.parse(raw);
+        state.customCategories = s.customCategories || [];
+        state.hiddenCategories = s.hiddenCategories || [];
+        state.filter = s.filter || 'all';
+        const catMap = new Map(s.itemCategories || []);
+        state.items.forEach((i) => { if (catMap.has(i.id)) i.category = catMap.get(i.id); });
+      }
+
+      function snapshotLabels() {
+        return JSON.stringify({
+          customLabels: state.customLabels || [],
+          activeLabel: state.activeLabel,
+          items: state.items
+        });
+      }
+
+      function applyLabelsSnapshot(raw) {
+        const s = JSON.parse(raw);
+        state.customLabels = s.customLabels || [];
+        state.activeLabel = s.activeLabel || null;
+        if (Array.isArray(s.items)) state.items = s.items;
+      }
+
+      function updateUndoRedoButtons() {
+        const bu = $('sb-browse-undo'), br = $('sb-browse-redo');
+        const lu = $('sb-labels-undo'), lr = $('sb-labels-redo');
+        if (bu) bu.disabled = browseHistory.undo.length === 0;
+        if (br) br.disabled = browseHistory.redo.length === 0;
+        if (lu) lu.disabled = labelsHistory.undo.length === 0;
+        if (lr) lr.disabled = labelsHistory.redo.length === 0;
+      }
+
+      function syncCategorySelects() {
+        const cats = getAllCategories();
+        const qaSel = $('qa-category');
+        if (qaSel) {
+          const prev = qaSel.value || 'auto';
+          qaSel.innerHTML = `<option value="auto">Auto-detect</option>` + cats.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join('');
+          qaSel.value = [...qaSel.options].some((o) => o.value === prev) ? prev : 'auto';
+        }
+        const dmSel = $('dm-category-select');
+        if (dmSel) {
+          const prev = dmSel.value || 'movie';
+          dmSel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join('');
+          dmSel.value = [...dmSel.options].some((o) => o.value === prev) ? prev : 'movie';
+        }
+        // Keep the Quick Add "existing labels" dropdown in sync
+        const qaLblSel = $('qa-existing-label');
+        if (qaLblSel) {
+          const allLabels = Array.from(new Set([
+            ...(state.customLabels || []),
+            ...state.items.flatMap((i) => i.labels || [])
+          ])).filter((l) => l && l !== 'default');
+          qaLblSel.innerHTML = `<option value="__new__">+ label</option>` + allLabels.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+          qaLblSel.value = '__new__';
+        }
+      }
+      function loadState() {
+        try {
+          const raw = safeStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.items)) state.items = parsed.items;
+            if (typeof parsed.dark === 'boolean') state.dark = parsed.dark;
+            if (Array.isArray(parsed.customCategories)) state.customCategories = parsed.customCategories;
+            if (Array.isArray(parsed.hiddenCategories)) state.hiddenCategories = parsed.hiddenCategories;
+            if (Array.isArray(parsed.customLabels)) state.customLabels = parsed.customLabels;
+          } else {
+            state.items = [];
+          }
+          if (!(state.customLabels || []).includes('default')) {
+            state.customLabels = ['default', ...(state.customLabels || [])];
+          }
+          state.tmdbKey = safeStorage.getItem(KEYS_STORAGE_KEY) || '';
+        } catch (e) {
+          state.items = [];
+        }
+        applyTheme();
+      }
+
+      function saveState() {
+        try {
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify({
+            items: state.items,
+            dark: state.dark,
+            customCategories: state.customCategories || [],
+            hiddenCategories: state.hiddenCategories || [],
+            customLabels: state.customLabels || []
+          }));
+        } catch (e) {}
+      }
+
+      function getFilteredItems() {
+        const q = state.search.trim().toLowerCase();
+        return state.items.filter((item) => {
+          if (state.filter === 'selected' && !item.selected) return false;
+          if (state.filter === 'pinned' && !item.pinned) return false;
+          if (['movie', 'series', 'actor', 'actress'].includes(state.filter) && item.category !== state.filter) return false;
+          if (state.activeLabel && !(item.labels || []).includes(state.activeLabel)) return false;
+          if (q) {
+            const hay = [item.title, item.year, item.category, item.summary, item.note, ...(item.labels || [])].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderSidebar() {
+        syncCategorySelects();
+        const active = state.items.filter((i) => !i.archived);
+        const browse = getAllCategories().map((c) => ({ id: c.id, label: c.label, count: active.filter((i) => i.category === c.id).length, deletable: true }));
+        const collections = [
+          { id: 'pinned', label: 'Pinned', count: active.filter((i) => i.pinned).length },
+          { id: 'selected', label: 'Selected', count: active.filter((i) => i.selected).length }
+        ];
+
+        const makeRow = (id, label, count, isActive, onClickType, delAttr) => {
+          const isDefaultLabel = onClickType === 'label' && id === 'default';
+          return `
+          <div class="group flex items-center gap-0.5 rounded-lg transition-colors" ${onClickType === 'label' && !isDefaultLabel ? `draggable="true" data-drag-label="${escapeHtml(id)}"` : ''}>
+            ${onClickType === 'label' && !isDefaultLabel ? `<span title="Drag to reorder" class="pl-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 cursor-grab active:cursor-grabbing select-none text-xs leading-none">⋮⋮</span>` : ''}
+            <button type="button" data-${onClickType}="${escapeHtml(id)}"
+              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg flex items-center justify-between text-xs font-medium transition-colors ${
+                isActive
+                  ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 font-bold'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }">
+              <span class="truncate">${escapeHtml(label)}</span>
+              <span class="text-[11px] opacity-70 ml-2">${count}</span>
+            </button>
+            ${onClickType === 'label' && !isDefaultLabel ? `<button type="button" data-edit-label="${escapeHtml(id)}" title="Rename label" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors shrink-0">✎</button>` : ''}
+            ${delAttr && !isDefaultLabel ? `<button type="button" ${delAttr}="${escapeHtml(id)}" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shrink-0">×</button>` : ''}
+          </div>`;
+        };
+
+        const homeWrap = $('sidebar-home-wrap');
+        if (homeWrap) {
+          homeWrap.innerHTML = makeRow('all', 'Home', active.length, state.filter === 'all' && !state.activeLabel, 'filter', '');
+        }
+        $('sidebar-browse-list').innerHTML = browse
+          .map((b) => makeRow(b.id, b.label, b.count, state.filter === b.id && !state.activeLabel, 'filter', b.deletable ? 'data-del-browse' : ''))
+          .join('');
+        $('sidebar-collections-list').innerHTML = collections
+          .map((c) => makeRow(c.id, c.label, c.count, state.filter === c.id && !state.activeLabel, 'filter', ''))
+          .join('');
+
+        const labelCounts = new Map();
+        labelCounts.set('default', 0);
+        (state.customLabels || []).forEach((l) => labelCounts.set(l, 0));
+        active.forEach((item) => {
+          (item.labels || []).forEach((l) => {
+            if (!labelCounts.has(l)) {
+              labelCounts.set(l, 0);
+              state.customLabels = [...(state.customLabels || []), l];
+            }
+            labelCounts.set(l, (labelCounts.get(l) || 0) + 1);
+          });
+        });
+        const sortedLabels = Array.from(new Set(['default', ...(state.customLabels || [])]))
+          .filter((l) => labelCounts.has(l))
+          .map((l) => [l, labelCounts.get(l)]);
+        $('sb-labels-count').textContent = sortedLabels.filter(([l]) => l !== 'default').length;
+        $('sidebar-labels-list').innerHTML = sortedLabels.length
+          ? sortedLabels.map(([l, c]) => makeRow(l, l, c, state.activeLabel === l, 'label', 'data-del-label')).join('')
+          : `<p class="px-2 py-1 text-[11px] text-slate-400">No labels yet</p>`;
+
+        // Drag-and-drop reorder for labels (excluding locked 'default')
+        let draggedLabel = null;
+        document.querySelectorAll('[data-drag-label]').forEach((row) => {
+          row.ondragstart = (e) => {
+            draggedLabel = row.getAttribute('data-drag-label');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', draggedLabel);
+            }
+            row.classList.add('opacity-50');
+          };
+          row.ondragend = () => {
+            draggedLabel = null;
+            row.classList.remove('opacity-50');
+            document.querySelectorAll('[data-drag-label]').forEach((r) => r.classList.remove('bg-amber-50', 'dark:bg-amber-950/30'));
+          };
+          row.ondragover = (e) => {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            row.classList.add('bg-amber-50', 'dark:bg-amber-950/30');
+          };
+          row.ondragleave = () => {
+            row.classList.remove('bg-amber-50', 'dark:bg-amber-950/30');
+          };
+          row.ondrop = (e) => {
+            e.preventDefault();
+            row.classList.remove('bg-amber-50', 'dark:bg-amber-950/30');
+            const targetLabel = row.getAttribute('data-drag-label');
+            const sourceLabel = draggedLabel || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+            if (!sourceLabel || !targetLabel || sourceLabel === targetLabel) return;
+            labelsHistory.undo.push(snapshotLabels());
+            labelsHistory.redo = [];
+            const order = [...(state.customLabels || [])];
+            const fromIdx = order.indexOf(sourceLabel);
+            const toIdx = order.indexOf(targetLabel);
+            if (fromIdx === -1 || toIdx === -1) return;
+            const [moved] = order.splice(fromIdx, 1);
+            order.splice(toIdx, 0, moved);
+            state.customLabels = order;
+            saveState();
+            renderSidebar();
+          };
+        });
+        document.querySelectorAll('[data-label]').forEach((btn) => {
+          btn.onclick = () => {
+            const lbl = btn.getAttribute('data-label');
+            state.activeLabel = state.activeLabel === lbl ? null : lbl;
+            renderAll();
+          };
+        });
+        document.querySelectorAll('[data-filter]').forEach((btn) => {
+          btn.onclick = () => {
+            const nextFilter = btn.getAttribute('data-filter') || 'all';
+            state.filter = nextFilter;
+            state.activeLabel = null;
+            renderAll();
+          };
+        });
+        document.querySelectorAll('[data-edit-label]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const oldLbl = btn.getAttribute('data-edit-label');
+            const row = btn.closest('[data-drag-label]');
+            if (!row) return;
+            row.innerHTML = `
+              <form class="flex items-center gap-1 w-full px-1 py-0.5" data-rename-form>
+                <input type="text" value="${escapeHtml(oldLbl)}" class="flex-1 min-w-0 rounded-lg bg-white dark:bg-slate-800 border border-amber-400 px-2 py-1 text-xs outline-none" />
+                <button type="submit" title="Save" class="px-1.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 text-[11px] font-bold shrink-0">✓</button>
+                <button type="button" data-rename-cancel title="Cancel" class="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px] font-bold shrink-0">×</button>
+              </form>`;
+            const input = row.querySelector('input');
+            const form = row.querySelector('[data-rename-form]');
+            const cancelBtn = row.querySelector('[data-rename-cancel]');
+            input.focus();
+            input.select();
+            cancelBtn.onclick = () => renderSidebar();
+            form.onsubmit = (ev) => {
+              ev.preventDefault();
+              const newLbl = input.value.trim().toLowerCase().replace(/^#+/, '');
+              if (!newLbl || newLbl === oldLbl) {
+                renderSidebar();
+                return;
+              }
+              labelsHistory.undo.push(snapshotLabels());
+              labelsHistory.redo = [];
+              const list = [...(state.customLabels || [])];
+              const idx = list.indexOf(oldLbl);
+              if (list.includes(newLbl)) {
+                if (idx !== -1) list.splice(idx, 1);
+              } else if (idx !== -1) {
+                list[idx] = newLbl;
+              } else {
+                list.push(newLbl);
+              }
+              state.customLabels = list;
+              state.items.forEach((item) => {
+                if (Array.isArray(item.labels) && item.labels.includes(oldLbl)) {
+                  item.labels = Array.from(new Set(item.labels.map((l) => (l === oldLbl ? newLbl : l))));
+                }
+              });
+              if (state.activeLabel === oldLbl) state.activeLabel = newLbl;
+              saveState();
+              renderAll();
+            };
+          };
+        });
+        document.querySelectorAll('[data-del-label]').forEach((btn) => {
+          btn.onclick = () => {
+            labelsHistory.undo.push(snapshotLabels());
+            labelsHistory.redo = [];
+            const lbl = btn.getAttribute('data-del-label');
+            state.customLabels = (state.customLabels || []).filter((l) => l !== lbl);
+            state.items = state.items.filter((i) => !(i.labels || []).includes(lbl));
+            if (state.activeLabel === lbl) state.activeLabel = null;
+            saveState();
+            renderAll();
+          };
+        });
+        updateUndoRedoButtons();
+      }
+
+      function renderBanner() {
+        const banner = $('filter-banner');
+        const pills = [];
+        if (state.filter !== 'all') {
+          const names = { movie: 'Movies', series: 'Series', actor: 'Actors', actress: 'Actresses', selected: 'Selected', pinned: 'Pinned' };
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 font-semibold">${names[state.filter] || state.filter}</span>`);
+        }
+        if (state.activeLabel) {
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 font-semibold">${escapeHtml(state.activeLabel)}</span>`);
+        }
+        if (state.search.trim()) {
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 font-semibold">Search: "${escapeHtml(state.search.trim())}"</span>`);
+        }
+        if (pills.length) {
+          pills.push(`<button id="btn-banner-clear" type="button" class="px-2.5 py-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold hover:opacity-90">Clear</button>`);
+        }
+        banner.innerHTML = pills.join('');
+        const clearBtn = $('btn-banner-clear');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            state.filter = 'all';
+            state.activeLabel = null;
+            state.search = '';
+            $('search-input').value = '';
+            renderAll();
+          };
+        }
+      }
+
+      function buildCardHTML(item) {
+        const colorCls = 'mk-note-' + (item.color || 'default');
+        const safeImg = item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : `
+          <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-black/5 dark:bg-white/5">
+            <span class="text-xs font-bold uppercase tracking-wider opacity-50">${escapeHtml(item.category)}</span>
+            <span class="mt-1 text-sm font-bold opacity-80 mk-clamp-2">${escapeHtml(item.title)}</span>
+          </div>`;
+        const normalizedUrl = item.sourceUrl
+          ? (/^https?:\/\//i.test(item.sourceUrl.trim()) ? item.sourceUrl.trim() : 'https://' + item.sourceUrl.trim())
+          : '';
+        const linkBtn = normalizedUrl
+          ? `<a href="${escapeHtml(normalizedUrl)}" target="_blank" rel="noopener noreferrer" data-open-link="${escapeHtml(normalizedUrl)}" title="Open details link" class="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7M10 14L21 3M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+             </a>`
+          : '';
+        return `
+          <article class="rounded-2xl border shadow-keep overflow-hidden flex flex-col transition-all hover:shadow-keep-lg ${colorCls}" data-card-id="${escapeHtml(item.id)}">
+            <!-- Card Accordion Header (Name) -->
+            <button type="button" data-card-accordion="${escapeHtml(item.id)}" aria-expanded="false"
+              class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-sm leading-snug truncate">${escapeHtml(item.title)}</h3>
+                <div class="flex items-center gap-1.5 text-[11px] opacity-70 mt-0.5">
+                  <span class="uppercase font-semibold">${escapeHtml(item.category)}</span>
+                  ${item.year ? `<span>• ${escapeHtml(item.year)}</span>` : ''}
+                  ${item.rating ? `<span>• ★ ${escapeHtml(item.rating)}</span>` : ''}
+                </div>
+              </div>
+              <svg class="w-4 h-4 shrink-0 mk-chevron" data-card-chevron="${escapeHtml(item.id)}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Card Accordion Content -->
+            <div class="mk-accordion-content" data-card-panel="${escapeHtml(item.id)}">
+              <div class="mk-accordion-inner">
+                <div class="relative aspect-[2/3] max-h-60 w-full bg-black/10 dark:bg-black/30 cursor-pointer overflow-hidden border-t border-black/5 dark:border-white/10" data-open-detail="${escapeHtml(item.id)}">
+                  ${safeImg}
+                  <button type="button" data-toggle-select="${escapeHtml(item.id)}" title="${item.selected ? 'Unselect' : 'Mark Selected'}"
+                    class="absolute top-2 left-2 p-1.5 rounded-full backdrop-blur-sm transition-colors ${item.selected ? 'bg-amber-400 text-slate-900' : 'bg-black/45 text-white hover:bg-black/65'}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  </button>
+                  <button type="button" data-toggle-pin="${escapeHtml(item.id)}" title="${item.pinned ? 'Unpin' : 'Pin'}"
+                    class="absolute top-2 right-2 p-1.5 rounded-full backdrop-blur-sm transition-colors ${item.pinned ? 'bg-slate-900 text-amber-300' : 'bg-black/45 text-white hover:bg-black/65'}">
+                    <svg class="w-3.5 h-3.5" fill="${item.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 17v5m-5-5h10l-1.5-5V5h1a1 1 0 100-2H7.5a1 1 0 100 2h1v7L7 17z"/></svg>
+                  </button>
+                </div>
+                <div class="p-3 flex-1 flex flex-col gap-1.5">
+                  ${item.summary ? `<p class="text-xs opacity-80 mk-clamp-3">${escapeHtml(item.summary)}</p>` : ''}
+                  ${(item.labels && item.labels.length) ? `<div class="flex flex-wrap gap-1 pt-0.5">${item.labels.slice(0, 3).map((l) => `<span class="px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px] font-semibold">${escapeHtml(l)}</span>`).join('')}</div>` : ''}
+                  <div class="mt-auto pt-2 flex items-center justify-between border-t border-black/5 dark:border-white/10">
+                    <div class="flex items-center gap-1">
+                      ${linkBtn}
+                      <button type="button" data-toggle-save="${escapeHtml(item.id)}" title="${item.saved ? 'Unsave card' : 'Save card'}"
+                        class="px-2 py-1 rounded-lg text-[11px] font-bold transition-colors ${item.saved ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15'}">
+                        ${item.saved ? 'Saved' : 'Save'}
+                      </button>
+                      <button type="button" data-refresh-card="${escapeHtml(item.id)}" title="${item.saved ? 'Saved cards cannot be refreshed' : 'Refresh this card from TMDB'}"
+                        ${item.saved ? 'disabled' : ''}
+                        class="p-1.5 rounded-lg transition-colors ${item.saved ? 'opacity-40 cursor-not-allowed bg-black/5 dark:bg-white/5' : 'bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15'}">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                      </button>
+                    </div>
+                    <button type="button" data-open-detail="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg text-[11px] font-bold hover:bg-black/10 dark:hover:bg-white/10">Details</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function renderBoard() {
+        const list = getFilteredItems();
+        const container = $('board-container');
+        const empty = $('empty-state');
+        if (!list.length) {
+          container.innerHTML = '';
+          empty.classList.remove('hidden');
+          $('empty-clear-btn').classList.toggle('hidden', state.filter === 'all' && !state.activeLabel && !state.search.trim());
+          return;
+        }
+        empty.classList.add('hidden');
+        const pinned = list.filter((i) => i.pinned);
+        const others = list.filter((i) => !i.pinned);
+        const makeSection = (title, items) => {
+          if (!items.length) return '';
+          return `
+            <section class="space-y-2.5">
+              ${title ? `<div class="flex items-center gap-2 px-1">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${title}</h2>
+                <span class="px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300">${items.length}</span>
+              </div>` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 items-start">
+                ${items.map(buildCardHTML).join('')}
+              </div>
+            </section>`;
+        };
+        container.innerHTML = makeSection('Pinned', pinned) + makeSection('', others);
+
+        container.querySelectorAll('[data-card-accordion]').forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-card-accordion');
+            const panel = container.querySelector(`[data-card-panel="${id}"]`);
+            const chevron = container.querySelector(`[data-card-chevron="${id}"]`);
+            if (panel) {
+              const isOpen = panel.classList.toggle('is-open');
+              btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+              if (chevron) chevron.classList.toggle('is-open', isOpen);
+            }
+          };
+        });
+        container.querySelectorAll('[data-open-detail]').forEach((el) => {
+          el.onclick = () => openDetailModal(el.getAttribute('data-open-detail'));
+        });
+        container.querySelectorAll('[data-open-link]').forEach((el) => {
+          el.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const href = el.getAttribute('data-open-link');
+            if (href) window.open(href, '_blank', 'noopener,noreferrer');
+          };
+        });
+        container.querySelectorAll('[data-toggle-select]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const item = state.items.find((i) => i.id === el.getAttribute('data-toggle-select'));
+            if (item) { item.selected = !item.selected; saveState(); renderAll(); }
+          };
+        });
+        container.querySelectorAll('[data-toggle-pin]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const item = state.items.find((i) => i.id === el.getAttribute('data-toggle-pin'));
+            if (item) { item.pinned = !item.pinned; saveState(); renderAll(); }
+          };
+        });
+        container.querySelectorAll('[data-toggle-save]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const item = state.items.find((i) => i.id === el.getAttribute('data-toggle-save'));
+            if (!item) return;
+            item.saved = !item.saved;
+            saveState();
+            el.textContent = item.saved ? 'Saved' : 'Save';
+            el.title = item.saved ? 'Unsave card' : 'Save card';
+            el.className = `px-2 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+              item.saved
+                ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                : 'bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15'
+            }`;
+            const refreshBtn = container.querySelector(`[data-refresh-card="${item.id}"]`);
+            if (refreshBtn) {
+              refreshBtn.disabled = !!item.saved;
+              refreshBtn.title = item.saved ? 'Saved cards cannot be refreshed' : 'Refresh this card from TMDB';
+              refreshBtn.className = `p-1.5 rounded-lg transition-colors ${
+                item.saved
+                  ? 'opacity-40 cursor-not-allowed bg-black/5 dark:bg-white/5'
+                  : 'bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15'
+              }`;
+            }
+          };
+        });
+        container.querySelectorAll('[data-refresh-card]').forEach((el) => {
+          el.onclick = async (e) => {
+            e.stopPropagation();
+            const item = state.items.find((i) => i.id === el.getAttribute('data-refresh-card'));
+            if (!item) return;
+            if (item.saved) {
+              showUndoToast('Saved cards cannot be refreshed');
+              return;
+            }
+            if (!state.tmdbKey) {
+              showUndoToast('Add your TMDB API key in Settings first');
+              return;
+            }
+            const icon = el.querySelector('svg');
+            el.disabled = true;
+            if (icon) icon.classList.add('animate-spin');
+            try {
+              const res = await lookupTMDB(item);
+              if (res && res.error) {
+                showUndoToast(res.error);
+              } else if (res) {
+                Object.assign(item, res);
+                saveState();
+                renderAll();
+                const panel = $('board-container').querySelector(`[data-card-panel="${item.id}"]`);
+                const accBtn = $('board-container').querySelector(`[data-card-accordion="${item.id}"]`);
+                const chev = $('board-container').querySelector(`[data-card-chevron="${item.id}"]`);
+                if (panel) panel.classList.add('is-open');
+                if (accBtn) accBtn.setAttribute('aria-expanded', 'true');
+                if (chev) chev.classList.add('is-open');
+              }
+            } catch (err) {
+              showUndoToast('Refresh failed');
+            } finally {
+              if (icon) icon.classList.remove('animate-spin');
+              el.disabled = !!item.saved;
+            }
+          };
+        });
+        container.querySelectorAll('[data-delete-item]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            state.items = state.items.filter((i) => i.id !== el.getAttribute('data-delete-item'));
+            saveState(); renderAll();
+          };
+        });
+        container.querySelectorAll('[data-open-color]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            openColorPopover(el, el.getAttribute('data-open-color'));
+          };
+        });
+
+        // Swipe-left to delete on cards (touch devices)
+        container.querySelectorAll('[data-card-id]').forEach((card) => {
+          const cardId = card.getAttribute('data-card-id');
+          let startX = 0;
+          let startY = 0;
+          let dx = 0;
+          let tracking = false;
+          let swiping = false;
+
+          card.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            dx = 0;
+            tracking = true;
+            swiping = false;
+            card.style.transition = 'none';
+          }, { passive: true });
+
+          card.addEventListener('touchmove', (e) => {
+            if (!tracking || !e.touches || e.touches.length !== 1) return;
+            const curX = e.touches[0].clientX;
+            const curY = e.touches[0].clientY;
+            const diffX = curX - startX;
+            const diffY = curY - startY;
+            if (!swiping) {
+              if (Math.abs(diffY) > Math.abs(diffX) && Math.abs(diffY) > 10) {
+                tracking = false;
+                return;
+              }
+              if (diffX < -10) {
+                swiping = true;
+              }
+            }
+            if (swiping) {
+              dx = Math.min(0, diffX);
+              card.style.transform = `translateX(${dx}px)`;
+              card.style.opacity = String(Math.max(0.25, 1 + dx / 220));
+            }
+          }, { passive: true });
+
+          const finishSwipe = () => {
+            if (!tracking) return;
+            tracking = false;
+            card.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+            if (swiping && dx < -90) {
+              card.style.transform = 'translateX(-120%)';
+              card.style.opacity = '0';
+              setTimeout(() => deleteItemWithUndo(cardId), 180);
+            } else {
+              card.style.transform = '';
+              card.style.opacity = '';
+            }
+          };
+
+          card.addEventListener('touchend', finishSwipe);
+          card.addEventListener('touchcancel', finishSwipe);
+        });
+      }
+
+      function showUndoToast(text) {
+        const toast = $('undo-toast');
+        const label = $('undo-toast-text');
+        if (!toast || !label) return;
+        label.textContent = text;
+        toast.classList.remove('hidden');
+        if (undoToastTimer) clearTimeout(undoToastTimer);
+        undoToastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          lastDeleted = null;
+        }, 5000);
+      }
+
+      function deleteItemWithUndo(id) {
+        const idx = state.items.findIndex((i) => i.id === id);
+        if (idx === -1) return;
+        const [removed] = state.items.splice(idx, 1);
+        lastDeleted = { item: removed, index: idx };
+        saveState();
+        renderAll();
+        showUndoToast(`Deleted "${removed.title}"`);
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderBanner();
+        renderBoard();
+      }
+
+      function openColorPopover(anchorEl, itemId) {
+        colorTargetId = itemId;
+        const pop = $('color-popover');
+        pop.innerHTML = COLORS.map((c) => `
+          <button type="button" data-pick-color="${c.id}" title="${c.label}"
+            class="w-7 h-7 rounded-full border border-black/15 hover:scale-110 transition-transform"
+            style="background:${c.hex}"></button>`).join('');
+        const rect = anchorEl.getBoundingClientRect();
+        pop.style.left = Math.min(window.innerWidth - 220, Math.max(8, rect.left)) + 'px';
+        pop.style.top = Math.min(window.innerHeight - 100, rect.bottom + 6) + 'px';
+        pop.classList.remove('hidden');
+        pop.querySelectorAll('[data-pick-color]').forEach((b) => {
+          b.onclick = () => {
+            const item = state.items.find((i) => i.id === colorTargetId);
+            if (item) { item.color = b.getAttribute('data-pick-color'); saveState(); renderAll(); }
+            pop.classList.add('hidden');
+          };
+        });
+      }
+
+      function openDetailModal(id) {
+        const item = state.items.find((i) => i.id === id);
+        if (!item) return;
+        activeModalId = id;
+        $('dm-surface').className = 'w-full max-w-3xl max-h-[92vh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden mk-note-' + (item.color || 'default');
+        $('dm-category-badge').textContent = item.category;
+        $('dm-title-input').value = item.title || '';
+        $('dm-category-select').value = item.category || 'movie';
+        $('dm-year-input').value = item.year || '';
+        $('dm-rating').textContent = item.rating ? '★ ' + item.rating : '—';
+        $('dm-summary').textContent = item.summary || 'No summary available yet.';
+        $('dm-image-url-input').value = item.imageUrl || '';
+        $('dm-source-url-input').value = item.sourceUrl || '';
+        $('dm-image-wrap').innerHTML = item.imageUrl
+          ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+          : `<div class="w-full h-full flex items-center justify-center p-4 text-center text-xs font-bold opacity-60">${escapeHtml(item.title)}</div>`;
+        const normUrl = item.sourceUrl
+          ? (/^https?:\/\//i.test(item.sourceUrl.trim()) ? item.sourceUrl.trim() : 'https://' + item.sourceUrl.trim())
+          : '';
+        const sLink = $('dm-source-link');
+        if (normUrl) {
+          sLink.href = normUrl;
+          sLink.classList.remove('hidden');
+        } else {
+          sLink.classList.add('hidden');
+        }
+        $('dm-error-box').classList.add('hidden');
+        $('detail-modal').classList.remove('hidden');
+      }
+
+      async function lookupTMDB(item, autoDetect = false) {
+        if (!state.tmdbKey) {
+          return { error: 'Add your TMDB API key in Settings to fetch posters and details automatically.' };
+        }
+        const endpoint = autoDetect
+          ? 'multi'
+          : ((item.category === 'actor' || item.category === 'actress') ? 'person' : (item.category === 'series' ? 'tv' : 'movie'));
+        const url = `https://api.themoviedb.org/3/search/${endpoint}?api_key=${encodeURIComponent(state.tmdbKey)}&query=${encodeURIComponent(item.title)}&include_adult=true`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('TMDB HTTP ' + res.status);
+        const data = await res.json();
+        const hit = data.results && data.results[0];
+        if (!hit) return { error: 'No TMDB match found.' };
+        const type = autoDetect ? (hit.media_type || 'movie') : endpoint;
+        let detectedCategory = item.category;
+        if (autoDetect) {
+          if (type === 'tv') detectedCategory = 'series';
+          else if (type === 'person') detectedCategory = hit.gender === 1 ? 'actress' : 'actor';
+          else detectedCategory = 'movie';
+        }
+        const imgPath = hit.poster_path || hit.profile_path || '';
+        let summary = hit.overview || item.summary || '';
+        let year = (hit.release_date || hit.first_air_date || '').slice(0, 4) || item.year;
+        if (type === 'person' && hit.id) {
+          try {
+            const pRes = await fetch(`https://api.themoviedb.org/3/person/${hit.id}?api_key=${encodeURIComponent(state.tmdbKey)}`);
+            if (pRes.ok) {
+              const pData = await pRes.json();
+              if (pData && !summary && pData.biography) summary = pData.biography.trim();
+              if (pData && pData.birthday) year = pData.birthday;
+              if (autoDetect && pData && pData.gender === 1) detectedCategory = 'actress';
+            }
+          } catch (e) {}
+        }
+        return {
+          title: hit.title || hit.name || item.title,
+          category: detectedCategory,
+          year,
+          summary,
+          rating: hit.vote_average ? hit.vote_average.toFixed(1) : item.rating,
+          imageUrl: item.imageUrl || (imgPath ? 'https://image.tmdb.org/t/p/w500' + imgPath : ''),
+          sourceUrl: item.sourceUrl || `https://www.themoviedb.org/${type}/${hit.id}`
+        };
+      }
+
+      async function lookupBySourceUrl(url, item) {
+        const cleanUrl = String(url || '').trim();
+        if (!cleanUrl) return { error: 'Please paste a URL first.' };
+
+        // 1) TMDB link: themoviedb.org/(movie|tv|person)/12345
+        const tmdbMatch = cleanUrl.match(/themoviedb\.org\/(movie|tv|person)\/(\d+)/i);
+        if (tmdbMatch) {
+          if (!state.tmdbKey) return { error: 'Add your TMDB API key in Settings to fetch from TMDB links.' };
+          const [, type, id] = tmdbMatch;
+          const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${encodeURIComponent(state.tmdbKey)}`);
+          if (!res.ok) throw new Error('TMDB HTTP ' + res.status);
+          const data = await res.json();
+          const imgPath = data.poster_path || data.profile_path || '';
+          return {
+            title: data.title || data.name || item.title,
+            year: type === 'person'
+              ? (data.birthday || item.year)
+              : ((data.release_date || data.first_air_date || '').slice(0, 4) || item.year),
+            summary: (type === 'person' ? data.biography : data.overview) || item.summary || '',
+            rating: data.vote_average ? data.vote_average.toFixed(1) : item.rating,
+            imageUrl: imgPath ? 'https://image.tmdb.org/t/p/w500' + imgPath : item.imageUrl,
+            sourceUrl: cleanUrl
+          };
+            }
+        // 2) IMDb link: imdb.com/(title|name)/(tt|nm)1234567
+        const imdbMatch = cleanUrl.match(/imdb\.com\/(?:title|name)\/((?:tt|nm)\d+)/i);
+        if (imdbMatch) {
+          if (!state.tmdbKey) return { error: 'Add your TMDB API key in Settings to fetch from IMDb links.' };
+          const imdbId = imdbMatch[1];
+          const res = await fetch(`https://api.themoviedb.org/3/find/${imdbId}?api_key=${encodeURIComponent(state.tmdbKey)}&external_source=imdb_id`);
+          if (!res.ok) throw new Error('TMDB Find HTTP ' + res.status);
+          const data = await res.json();
+          const hit = (data.movie_results && data.movie_results[0]) ||
+                      (data.tv_results && data.tv_results[0]) ||
+                      (data.person_results && data.person_results[0]);
+          if (!hit) return { error: 'No TMDB entry matched that IMDb link.' };
+          const type = data.person_results && data.person_results[0] ? 'person' : (data.tv_results && data.tv_results[0] ? 'tv' : 'movie');
+          const imgPath = hit.poster_path || hit.profile_path || '';
+          let summary = hit.overview || item.summary || '';
+          let year = (hit.release_date || hit.first_air_date || '').slice(0, 4) || item.year;
+          if (type === 'person' && hit.id) {
+            try {
+              const pRes = await fetch(`https://api.themoviedb.org/3/person/${hit.id}?api_key=${encodeURIComponent(state.tmdbKey)}`);
+              if (pRes.ok) {
+                const pData = await pRes.json();
+                if (pData && pData.biography) summary = pData.biography.trim();
+                if (pData && pData.birthday) year = pData.birthday;
+              }
+            } catch (e) {}
+          }
+          return {
+            title: hit.title || hit.name || item.title,
+            year,
+            summary,
+            rating: hit.vote_average ? hit.vote_average.toFixed(1) : item.rating,
+            imageUrl: imgPath ? 'https://image.tmdb.org/t/p/w500' + imgPath : item.imageUrl,
+            sourceUrl: cleanUrl
+          };
+        }
+
+        // 3) Wikipedia link: en.wikipedia.org/wiki/Page_Title (No API key needed)
+        const wikiMatch = cleanUrl.match(/wikipedia\.org\/wiki\/([^#?]+)/i);
+        if (wikiMatch) {
+          const wikiTitle = wikiMatch[1];
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`);
+          if (!res.ok) throw new Error('Wikipedia HTTP ' + res.status);
+          const data = await res.json();
+          const imgUrl = (data.originalimage && data.originalimage.source) || (data.thumbnail && data.thumbnail.source) || item.imageUrl;
+          return {
+            title: data.title || item.title,
+            year: item.year,
+            summary: data.extract || item.summary || '',
+            rating: item.rating,
+            imageUrl: imgUrl,
+            sourceUrl: cleanUrl
+          };
+        }
+
+        return { unsupported: true };
+      }
+
+      function bindEvents() {
+        // Theme
+        $('btn-theme-toggle').onclick = () => { state.dark = !state.dark; applyTheme(); saveState(); };
+
+        // Import / Export modal
+        const downloadText = (filename, content, mime) => {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        };
+        const parseImportInput = (rawText) => {
+          const text = String(rawText || '')
+            .replace(/^\uFEFF/, '')
+            .replace(/[\u201C\u201D]/g, '"')
+            .replace(/[\u2018\u2019]/g, "'")
+            .trim();
+          if (!text) return [];
+          // 1) JSON backup or Google Keep Takeout JSON (only when it truly looks like JSON)
+          const firstBrace = text.indexOf('{');
+          const firstBracket = text.indexOf('[');
+          const jsonStart = (firstBrace !== -1 && firstBracket !== -1)
+            ? Math.min(firstBrace, firstBracket)
+            : Math.max(firstBrace, firstBracket);
+          const lastBrace = text.lastIndexOf('}');
+          const lastBracket = text.lastIndexOf(']');
+          const jsonEnd = Math.max(lastBrace, lastBracket);
+          const jsonSlice = (jsonStart !== -1 && jsonEnd > jsonStart) ? text.slice(jsonStart, jsonEnd + 1) : '';
+          const looksLikeJson = (
+            text.startsWith('{') ||
+            text.startsWith('[') ||
+            (jsonSlice.length > 0 && /"[\w-]+"\s*:/.test(jsonSlice))
+          );
+          if (looksLikeJson && jsonSlice) {
+            let parsed;
+            try {
+              parsed = JSON.parse(jsonSlice);
+            } catch (e) {
+              // Retry after stripping trailing commas before } or ]
+              try {
+                const cleaned = jsonSlice.replace(/,\s*([}\]])/g, '$1');
+                parsed = JSON.parse(cleaned);
+              } catch (e2) {
+                parsed = null;
+              }
+            }
+            if (parsed !== null && typeof parsed === 'object') {
+              const arr = Array.isArray(parsed)
+                ? parsed
+                : (Array.isArray(parsed.items)
+                    ? parsed.items
+                    : (Array.isArray(parsed.notes)
+                        ? parsed.notes
+                        : (Array.isArray(parsed.data)
+                            ? parsed.data
+                            : (Array.isArray(parsed.list) ? parsed.list : [parsed]))));
+              const items = [];
+              arr
+                .filter((x) => x && typeof x === 'object' && !x.isTrashed)
+                .forEach((x) => {
+                  const labels = Array.isArray(x.labels)
+                    ? x.labels.map((l) => (typeof l === 'string' ? l : (l && l.name ? l.name : ''))).map((l) => String(l).trim().toLowerCase().replace(/^#+/, '')).filter(Boolean)
+                    : (typeof x.labels === 'string' ? x.labels.split(/[;,]/).map((l) => l.trim().toLowerCase().replace(/^#+/, '')).filter(Boolean) : []);
+                  const noteTitle = String(x.title || x.name || x.Title || x.Name || '').trim();
+                  const guessCat = () => {
+                    if (typeof x.category === 'string' && x.category.trim()) return x.category.trim();
+                    const t = noteTitle.toLowerCase();
+                    if (t.includes('actress')) return 'actress';
+                    if (t.includes('actor')) return 'actor';
+                    if (t.includes('series') || t.includes('show') || t.includes('tv')) return 'series';
+                    return 'movie';
+                  };
+                  // Google Keep checklist notes (listContent array)
+                  if (Array.isArray(x.listContent) && x.listContent.length) {
+                    const cat = guessCat();
+                    const noteLabel = noteTitle.toLowerCase();
+                    if (noteLabel && !(state.customLabels || []).includes(noteLabel)) {
+                      state.customLabels = [...(state.customLabels || []), noteLabel];
+                    }
+                    x.listContent.forEach((entry) => {
+                      const entryTitle = String(entry && entry.text ? entry.text : '').trim();
+                      if (!entryTitle) return;
+                      items.push({
+                        id: uid(),
+                        title: entryTitle,
+                        year: '',
+                        category: cat,
+                        labels: noteLabel ? [noteLabel] : [],
+                        selected: !!(entry && entry.isChecked),
+                        pinned: !!(x.pinned || x.isPinned),
+                        archived: false,
+                        color: typeof x.color === 'string' ? x.color.toLowerCase() : 'default',
+                        imageUrl: '',
+                        sourceUrl: '',
+                        summary: '',
+                        rating: '',
+                        note: noteTitle ? `From: ${noteTitle}` : ''
+                      });
+                    });
+                    return;
+                  }
+                  const fallbackTitle = !noteTitle && (x.textContent || x.note)
+                    ? String(x.textContent || x.note).split(/\r?\n/)[0].trim().slice(0, 80)
+                    : '';
+                  const finalTitle = noteTitle || fallbackTitle;
+                  if (!finalTitle) return;
+                  const noteLabel = finalTitle.toLowerCase();
+                  if (noteLabel && !(state.customLabels || []).includes(noteLabel)) {
+                    state.customLabels = [...(state.customLabels || []), noteLabel];
+                  }
+                  items.push({
+                    id: x.id || uid(),
+                    title: finalTitle,
+                    year: String(x.year || x.Year || ''),
+                    category: guessCat(),
+                    labels: noteLabel ? [noteLabel] : [],
+                    selected: !!x.selected,
+                    pinned: !!(x.pinned || x.isPinned),
+                    archived: !!(x.archived || x.isArchived),
+                    color: typeof x.color === 'string' ? x.color.toLowerCase() : 'default',
+                    imageUrl: String(x.imageUrl || x.poster || ''),
+                    sourceUrl: String(x.sourceUrl || x.url || ''),
+                    summary: String(x.summary || x.overview || ''),
+                    rating: String(x.rating || ''),
+                    note: String(x.note || x.textContent || '')
+                  });
+                });
+              if (items.length) return items;
+            }
+          }
+          // 2) CSV export (Title,Type,Year,... or Name,...)
+          const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          if (lines.length >= 2 && /^"?(Title|Name|Movie)"?\s*,/i.test(lines[0])) {
+            const splitCsvRow = (row) => {
+              const out = [];
+              let cur = '', inQ = false;
+              for (let i = 0; i < row.length; i++) {
+                const ch = row[i];
+                if (ch === '"') {
+                  if (inQ && row[i + 1] === '"') { cur += '"'; i++; }
+                  else inQ = !inQ;
+                } else if (ch === ',' && !inQ) {
+                  out.push(cur); cur = '';
+                } else cur += ch;
+              }
+              out.push(cur);
+              return out;
+            };
+            return lines.slice(1).map((line) => {
+              const c = splitCsvRow(line);
+              return {
+                id: uid(),
+                title: String(c[0] || '').trim(),
+                category: String(c[1] || 'movie').trim().toLowerCase() || 'movie',
+                year: String(c[2] || '').trim(),
+                rating: String(c[3] || '').trim(),
+                selected: /^yes|true|1$/i.test(String(c[4] || '').trim()),
+                pinned: /^yes|true|1$/i.test(String(c[5] || '').trim()),
+                archived: /^yes|true|1$/i.test(String(c[6] || '').trim()),
+                labels: String(c[7] || '').split(';').map((l) => l.trim().toLowerCase().replace(/^#+/, '')).filter(Boolean),
+                note: String(c[8] || '').trim(),
+                summary: String(c[9] || '').trim(),
+                imageUrl: String(c[10] || '').trim(),
+                sourceUrl: String(c[11] || '').trim(),
+                color: 'default'
+              };
+            }).filter((x) => x.title);
+          }
+          // 3) Plain text (one title per line, or comma/semicolon-separated on a single line)
+          const plainItems = (lines.length === 1 && /[,;]/.test(lines[0]))
+            ? lines[0].split(/[,;]/).map((s) => s.trim()).filter(Boolean)
+            : lines;
+          return plainItems.map((title) => ({
+            id: uid(),
+            title: title.replace(/^[-*•\d.)\s]+/, '').trim() || title,
+            year: '',
+            category: 'movie',
+            labels: [],
+            selected: false,
+            pinned: false,
+            archived: false,
+            color: 'default',
+            imageUrl: '',
+            sourceUrl: '',
+            summary: '',
+            rating: '',
+            note: ''
+          }));
+        };
+        const runImport = (mode) => {
+          const status = $('io-import-status');
+          try {
+            const incoming = parseImportInput($('io-paste-input').value);
+            if (!incoming.length) {
+              status.textContent = 'Paste a list or upload a .json file first.';
+              status.className = 'text-xs min-h-[16px] text-rose-600 dark:text-rose-400';
+              return;
+            }
+            const fileLabel = lastImportFileName
+              ? lastImportFileName.replace(/\.[^/.]+$/, '').trim().toLowerCase()
+              : '';
+            let importLabel = fileLabel;
+            if (!importLabel) {
+              // Create a new separate label for pasted imports without a filename
+              const existingLabels = new Set([
+                ...(state.customLabels || []),
+                ...state.items.flatMap((i) => i.labels || [])
+              ]);
+              let n = 1;
+              while (existingLabels.has(`imported-${n}`)) n++;
+              importLabel = `imported-${n}`;
+            }
+            if (!(state.customLabels || []).includes(importLabel)) {
+              state.customLabels = [...(state.customLabels || []), importLabel];
+            }
+            incoming.forEach((item) => {
+              item.labels = [importLabel];
+            });
+            if (mode === 'replace') {
+              state.items = incoming;
+              status.textContent = `Replaced list with ${incoming.length} items under label "${importLabel}".`;
+            } else {
+              const existing = new Map(state.items.map((i) => [String(i.title || '').trim().toLowerCase(), i]));
+              const added = [];
+              incoming.forEach((i) => {
+                const key = String(i.title || '').trim().toLowerCase();
+                if (!key) return;
+                if (existing.has(key)) {
+                  const target = existing.get(key);
+                  target.labels = Array.from(new Set([...(target.labels || []), importLabel]));
+                  return;
+                }
+                existing.set(key, i);
+                added.push(i);
+              });
+              state.items = [...added, ...state.items];
+              status.textContent = added.length
+                ? `Added ${added.length} new items to label "${importLabel}".`
+                : `All ${incoming.length} items are already in your list (tagged "${importLabel}").`;
+            }
+            lastImportFileName = '';
+            status.className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
+            saveState();
+            renderAll();
+          } catch (err) {
+            status.textContent = 'Could not read input: ' + (err.message || 'Invalid JSON');
+            status.className = 'text-xs min-h-[16px] font-semibold text-rose-600 dark:text-rose-400';
+          }
+        };
+        $('btn-import-export').onclick = () => {
+          $('io-export-status').textContent = '';
+          $('io-import-status').textContent = '';
+          $('io-modal').classList.remove('hidden');
+        };
+        $('io-close').onclick = () => $('io-modal').classList.add('hidden');
+        $('io-modal').onclick = (e) => { if (e.target.id === 'io-modal') $('io-modal').classList.add('hidden'); };
+        $('io-export-json').onclick = () => {
+          const json = JSON.stringify({ exportedAt: new Date().toISOString(), items: state.items }, null, 2);
+          downloadText('mediakeep-backup.json', json, 'application/json');
+          $('io-export-status').textContent = 'Downloaded mediakeep-backup.json';
+          $('io-export-status').className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
+        };
+        $('io-export-csv').onclick = () => {
+          const header = ['Title', 'Type', 'Year', 'Rating', 'Selected', 'Pinned', 'Archived', 'Labels', 'Note', 'Summary', 'Image URL', 'Source URL'];
+          const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          const rows = state.items.map((i) => [
+            i.title, i.category, i.year, i.rating, i.selected ? 'Yes' : 'No', i.pinned ? 'Yes' : 'No', i.archived ? 'Yes' : 'No', (i.labels || []).join('; '), i.note, i.summary, i.imageUrl, i.sourceUrl
+          ].map(esc).join(','));
+          downloadText('mediakeep-export.csv', [header.map(esc).join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+          $('io-export-status').textContent = 'Downloaded mediakeep-export.csv';
+          $('io-export-status').className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
+        };
+        $('io-copy-json').onclick = () => {
+          const json = JSON.stringify({ exportedAt: new Date().toISOString(), items: state.items }, null, 2);
+          const ta = document.createElement('textarea');
+          ta.value = json;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            $('io-export-status').textContent = 'Backup text copied to clipboard!';
+            $('io-export-status').className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
+          } catch (e) {
+            $('io-paste-input').value = json;
+            $('io-export-status').textContent = 'Copy blocked — backup placed in the box below.';
+            $('io-export-status').className = 'text-xs min-h-[16px] text-amber-600 dark:text-amber-400';
+          }
+          ta.remove();
+        };
+        $('io-file-input').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          lastImportFileName = file.name || '';
+          const status = $('io-import-status');
+          if (file.size === 0) {
+            status.textContent = `"${file.name}" is empty.`;
+            status.className = 'text-xs min-h-[16px] font-semibold text-rose-600 dark:text-rose-400';
+            e.target.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const content = String(reader.result || '').replace(/^\uFEFF/, '');
+            $('io-paste-input').value = content;
+            try {
+              const preview = parseImportInput(content);
+              status.textContent = preview.length
+                ? `Loaded "${file.name}" (${preview.length} items ready). Tap Add to my list or Replace all.`
+                : `Loaded "${file.name}", but no items were found inside.`;
+              status.className = 'text-xs min-h-[16px] text-slate-600 dark:text-slate-300';
+            } catch (err) {
+              status.textContent = 'Could not read input: ' + (err.message || 'Invalid JSON');
+              status.className = 'text-xs min-h-[16px] font-semibold text-rose-600 dark:text-rose-400';
+            }
+          };
+          reader.onerror = () => {
+            status.textContent = 'Could not read that file. Please try again.';
+            status.className = 'text-xs min-h-[16px] font-semibold text-rose-600 dark:text-rose-400';
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        };
+        $('io-import-merge').onclick = () => runImport('merge');
+        $('io-import-replace').onclick = () => runImport('replace');
+        if ($('io-paste-clear')) {
+          $('io-paste-clear').onclick = () => {
+            lastImportFileName = '';
+            $('io-paste-input').value = '';
+            $('io-import-status').textContent = '';
+          };
+        }
+
+        // Settings modal
+        $('btn-settings').onclick = () => {
+          $('set-tmdb-key').value = state.tmdbKey || '';
+          $('set-tmdb-key').type = 'password';
+          $('set-tmdb-toggle').textContent = 'Show';
+          $('set-tmdb-status').textContent = state.tmdbKey ? 'TMDB key is saved on this device.' : 'No TMDB key saved yet.';
+          $('set-tmdb-status').className = 'text-xs min-h-[16px] ' + (state.tmdbKey ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400');
+          $('settings-modal').classList.remove('hidden');
+        };
+        $('set-close').onclick = () => $('settings-modal').classList.add('hidden');
+        $('settings-modal').onclick = (e) => { if (e.target.id === 'settings-modal') $('settings-modal').classList.add('hidden'); };
+        $('set-tmdb-toggle').onclick = () => {
+          const inp = $('set-tmdb-key');
+          const showing = inp.type === 'text';
+          inp.type = showing ? 'password' : 'text';
+          $('set-tmdb-toggle').textContent = showing ? 'Show' : 'Hide';
+        };
+        $('set-tmdb-save').onclick = () => {
+          const key = $('set-tmdb-key').value.trim();
+          state.tmdbKey = key;
+          if (key) safeStorage.setItem(KEYS_STORAGE_KEY, key);
+          else safeStorage.removeItem(KEYS_STORAGE_KEY);
+          $('set-tmdb-status').textContent = key ? 'Saved! Tap Test to verify your key.' : 'Key cleared.';
+          $('set-tmdb-status').className = 'text-xs min-h-[16px] ' + (key ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400');
+        };
+        $('set-tmdb-remove').onclick = () => {
+          state.tmdbKey = '';
+          $('set-tmdb-key').value = '';
+          safeStorage.removeItem(KEYS_STORAGE_KEY);
+          $('set-tmdb-status').textContent = 'TMDB key removed.';
+          $('set-tmdb-status').className = 'text-xs min-h-[16px] text-slate-500 dark:text-slate-400';
+        };
+        $('set-tmdb-test').onclick = async () => {
+          const key = $('set-tmdb-key').value.trim();
+          if (!key) {
+            $('set-tmdb-status').textContent = 'Please paste a TMDB API key first.';
+            $('set-tmdb-status').className = 'text-xs min-h-[16px] text-rose-600 dark:text-rose-400';
+            return;
+          }
+          $('set-tmdb-status').textContent = 'Testing TMDB key...';
+          $('set-tmdb-status').className = 'text-xs min-h-[16px] text-slate-500 dark:text-slate-400';
+          try {
+            const res = await fetch(`https://api.themoviedb.org/3/configuration?api_key=${encodeURIComponent(key)}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            $('set-tmdb-status').textContent = 'TMDB key is working!';
+            $('set-tmdb-status').className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
+          } catch (err) {
+            $('set-tmdb-status').textContent = 'Test failed: ' + (err.message || 'Invalid key or network error');
+            $('set-tmdb-status').className = 'text-xs min-h-[16px] font-semibold text-rose-600 dark:text-rose-400';
+          }
+        };
+        $('set-refresh-all').onclick = async () => {
+          if (!state.tmdbKey) {
+            $('set-tmdb-status').textContent = 'Add and save your TMDB API key first.';
+            $('set-tmdb-status').className = 'text-xs min-h-[16px] text-rose-600 dark:text-rose-400';
+            return;
+          }
+          $('set-tmdb-status').textContent = 'Refreshing unsaved posters...';
+          $('set-tmdb-status').className = 'text-xs min-h-[16px] text-amber-600 dark:text-amber-400';
+          const unsaved = state.items.filter((i) => !i.saved);
+          let updated = 0;
+          for (const item of unsaved) {
+            try {
+              const res = await lookupTMDB(item);
+              if (!res.error) { Object.assign(item, res); updated++; }
+            } catch (e) {}
+          }
+          saveState();
+          renderAll();
+          const skipped = state.items.length - unsaved.length;
+          $('set-tmdb-status').textContent = `Done! Updated ${updated} of ${unsaved.length} unsaved items${skipped ? ` (${skipped} saved skipped)` : ''}.`;
+          $('set-tmdb-status').className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
+        };
+
+        // Sidebar toggle (mobile)
+        $('btn-sidebar-toggle').onclick = () => {
+          $('sidebar').classList.toggle('-translate-x-full');
+          $('sidebar-backdrop').classList.toggle('hidden');
+        };
+        $('sidebar-backdrop').onclick = () => {
+          $('sidebar').classList.add('-translate-x-full');
+          $('sidebar-backdrop').classList.add('hidden');
+        };
+
+        // Search
+        $('search-input').oninput = (e) => {
+          state.search = e.target.value;
+          $('btn-search-clear').classList.toggle('hidden', !state.search);
+          renderAll();
+        };
+        $('btn-search-clear').onclick = () => {
+          state.search = '';
+          $('search-input').value = '';
+          $('btn-search-clear').classList.add('hidden');
+          renderAll();
+        };
+
+        // Quick Add expand & submit
+        $('qa-title').onfocus = () => $('qa-expanded').classList.remove('hidden');
+        $('qa-close').onclick = () => $('qa-expanded').classList.add('hidden');
+        if ($('qa-existing-label')) {
+          $('qa-existing-label').onchange = (e) => {
+            const picked = e.target.value;
+            if (picked === '__new__') {
+              $('qa-labels').value = '';
+              $('qa-labels').focus();
+              return;
+            }
+            if (!picked) return;
+            $('qa-labels').value = picked;
+          };
+        }
+        $('quick-add-box').onsubmit = (e) => {
+          e.preventDefault();
+          const title = $('qa-title').value.trim();
+          if (!title) return;
+          const rawCat = $('qa-category').value;
+          const typedLabels = $('qa-labels').value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+          const labels = typedLabels.length ? typedLabels : ['default'];
+          if (!typedLabels.length && !(state.customLabels || []).includes('default')) {
+            state.customLabels = ['default', ...(state.customLabels || [])];
+          }
+          const item = {
+            id: uid(),
+            title,
+            year: '',
+            category: rawCat === 'auto' ? 'movie' : rawCat,
+            labels,
+            selected: false,
+            pinned: false,
+            archived: false,
+            color: 'default',
+            imageUrl: $('qa-image-url').value.trim(),
+            sourceUrl: $('qa-source-url').value.trim(),
+            summary: '',
+            rating: '',
+            note: ''
+          };
+          state.items.unshift(item);
+          saveState();
+          renderAll();
+          $('qa-title').value = '';
+          $('qa-labels').value = '';
+          $('qa-image-url').value = '';
+          $('qa-source-url').value = '';
+          $('qa-expanded').classList.add('hidden');
+          if (state.tmdbKey) {
+            lookupTMDB(item, rawCat === 'auto').then((res) => {
+              if (res && !res.error) {
+                Object.assign(item, res);
+                saveState();
+                renderAll();
+              }
+            }).catch(() => {});
+          }
+        };
+
+        // Detail modal handlers
+        $('dm-close').onclick = () => $('detail-modal').classList.add('hidden');
+        $('detail-modal').onclick = (e) => { if (e.target.id === 'detail-modal') $('detail-modal').classList.add('hidden'); };
+        $('dm-title-input').onchange = () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (item) { item.title = $('dm-title-input').value.trim() || item.title; saveState(); renderAll(); }
+        };
+        $('dm-category-select').onchange = () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (item) { item.category = $('dm-category-select').value; $('dm-category-badge').textContent = item.category; saveState(); renderAll(); }
+        };
+        $('dm-year-input').onchange = () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (item) { item.year = $('dm-year-input').value.trim(); saveState(); renderAll(); }
+        };
+        $('dm-toggle-img-url').onclick = () => $('dm-img-url-panel').classList.toggle('hidden');
+        $('dm-image-url-save').onclick = () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (item) { item.imageUrl = $('dm-image-url-input').value.trim(); saveState(); openDetailModal(item.id); renderAll(); }
+        };
+        $('dm-image-url-clear').onclick = () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (item) { item.imageUrl = ''; $('dm-image-url-input').value = ''; saveState(); openDetailModal(item.id); renderAll(); }
+        };
+
+        $('dm-source-url-save').onclick = async () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (!item) return;
+          const url = $('dm-source-url-input').value.trim();
+          item.sourceUrl = url;
+          saveState();
+          if (!url) {
+            openDetailModal(item.id);
+            renderAll();
+            return;
+          }
+          $('dm-error-box').classList.add('hidden');
+          $('dm-loading').classList.remove('hidden');
+          $('dm-loading').classList.add('flex');
+          try {
+            const res = await lookupBySourceUrl(url, item);
+            if (res && res.error) {
+              $('dm-error-text').textContent = res.error;
+              $('dm-error-box').classList.remove('hidden');
+            } else if (res && !res.unsupported) {
+              Object.assign(item, res);
+              saveState();
+            }
+          } catch (err) {
+            $('dm-error-text').textContent = err.message || 'Could not fetch details from link.';
+            $('dm-error-box').classList.remove('hidden');
+          } finally {
+            $('dm-loading').classList.add('hidden');
+            $('dm-loading').classList.remove('flex');
+            openDetailModal(item.id);
+            renderAll();
+          }
+        };
+        $('dm-source-url-clear').onclick = () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (item) { item.sourceUrl = ''; $('dm-source-url-input').value = ''; saveState(); openDetailModal(item.id); renderAll(); }
+        };
+        $('dm-refetch-btn').onclick = async () => {
+          const item = state.items.find((i) => i.id === activeModalId);
+          if (!item) return;
+          $('dm-loading').classList.remove('hidden');
+          $('dm-loading').classList.add('flex');
+          try {
+            const res = await lookupTMDB(item);
+            if (res.error) {
+              $('dm-error-text').textContent = res.error;
+              $('dm-error-box').classList.remove('hidden');
+            } else {
+              Object.assign(item, res);
+              saveState();
+              openDetailModal(item.id);
+              renderAll();
+            }
+          } catch (err) {
+            $('dm-error-text').textContent = err.message || 'Lookup failed';
+            $('dm-error-box').classList.remove('hidden');
+          } finally {
+            $('dm-loading').classList.add('hidden');
+            $('dm-loading').classList.remove('flex');
+          }
+        };
+
+        // Close color popover on outside click
+        document.addEventListener('click', (e) => {
+          if (!$('color-popover').contains(e.target) && !e.target.closest('[data-open-color]')) {
+            $('color-popover').classList.add('hidden');
+          }
+        });
+
+        // Sidebar accordions
+        document.querySelectorAll('[data-sb-group]').forEach((btn) => {
+          btn.onclick = () => {
+            const g = btn.getAttribute('data-sb-group');
+            $('sb-group-' + g).classList.toggle('is-open');
+            btn.querySelector('[data-sb-chevron="' + g + '"]').classList.toggle('is-open');
+          };
+        });
+
+        // Expand / Collapse all card accordions
+        const setAllCardAccordions = (open) => {
+          document.querySelectorAll('[data-card-panel]').forEach((panel) => {
+            panel.classList.toggle('is-open', open);
+          });
+          document.querySelectorAll('[data-card-accordion]').forEach((btn) => {
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-card-chevron]').forEach((chev) => {
+            chev.classList.toggle('is-open', open);
+          });
+        };
+        if ($('sb-expand-all')) $('sb-expand-all').onclick = () => setAllCardAccordions(true);
+        if ($('sb-collapse-all')) $('sb-collapse-all').onclick = () => setAllCardAccordions(false);
+
+        // Add custom Browse category
+        const addBrowse = () => {
+          const inp = $('sb-add-browse-input');
+          if (!inp) return;
+          const label = inp.value.trim();
+          if (!label) return;
+          const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          if (!id) { inp.value = ''; return; }
+          if ((state.hiddenCategories || []).includes(id)) {
+            browseHistory.undo.push(snapshotBrowse());
+            browseHistory.redo = [];
+            state.hiddenCategories = state.hiddenCategories.filter((x) => x !== id);
+            inp.value = '';
+            saveState();
+            renderAll();
+            return;
+          }
+          if (getAllCategories().some((c) => c.id === id)) { inp.value = ''; return; }
+          browseHistory.undo.push(snapshotBrowse());
+          browseHistory.redo = [];
+          state.customCategories = [...(state.customCategories || []), { id, label }];
+          inp.value = '';
+          saveState();
+          renderAll();
+        };
+        if ($('sb-add-browse-btn')) $('sb-add-browse-btn').onclick = addBrowse;
+        if ($('sb-add-browse-input')) $('sb-add-browse-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addBrowse(); } };
+        if ($('sb-browse-undo')) {
+          $('sb-browse-undo').onclick = () => {
+            if (!browseHistory.undo.length) return;
+            browseHistory.redo.push(snapshotBrowse());
+            applyBrowseSnapshot(browseHistory.undo.pop());
+            saveState();
+            renderAll();
+          };
+        }
+        if ($('sb-browse-redo')) {
+          $('sb-browse-redo').onclick = () => {
+            if (!browseHistory.redo.length) return;
+            browseHistory.undo.push(snapshotBrowse());
+            applyBrowseSnapshot(browseHistory.redo.pop());
+            saveState();
+            renderAll();
+          };
+        }
+
+        // Add custom Label
+        const addLabel = () => {
+          const inp = $('sb-add-label-input');
+          const lbl = inp.value.trim().toLowerCase().replace(/^#+/, '');
+          if (!lbl) return;
+          if (!(state.customLabels || []).includes(lbl)) {
+            labelsHistory.undo.push(snapshotLabels());
+            labelsHistory.redo = [];
+            state.customLabels = [...(state.customLabels || []), lbl];
+          }
+          inp.value = '';
+          saveState();
+          renderAll();
+        };
+        $('sb-add-label-btn').onclick = addLabel;
+        $('sb-add-label-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addLabel(); } };
+        $('sb-labels-undo').onclick = () => {
+          if (!labelsHistory.undo.length) return;
+          labelsHistory.redo.push(snapshotLabels());
+          applyLabelsSnapshot(labelsHistory.undo.pop());
+          saveState();
+          renderAll();
+        };
+        $('sb-labels-redo').onclick = () => {
+          if (!labelsHistory.redo.length) return;
+          labelsHistory.undo.push(snapshotLabels());
+          applyLabelsSnapshot(labelsHistory.redo.pop());
+          saveState();
+          renderAll();
+        };
+
+        $('empty-clear-btn').onclick = () => {
+          state.filter = 'all'; state.activeLabel = null; state.search = '';
+          $('search-input').value = ''; renderAll();
+        };
+
+        // Undo toast button
+        if ($('undo-toast-btn')) {
+          $('undo-toast-btn').onclick = () => {
+            if (!lastDeleted) return;
+            const { item, index } = lastDeleted;
+            const safeIdx = Math.min(Math.max(0, index), state.items.length);
+            state.items.splice(safeIdx, 0, item);
+            lastDeleted = null;
+            if (undoToastTimer) clearTimeout(undoToastTimer);
+            $('undo-toast').classList.add('hidden');
+            saveState();
+            renderAll();
+          };
+        }
+      }
+
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+```
+ 
