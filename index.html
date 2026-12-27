@@ -265,7 +265,7 @@
         <input
           id="search-input"
           type="search"
-          placeholder="Search..."
+          placeholder="Search"
           class="w-full min-h-[44px] pl-10 pr-14 py-2 rounded-full bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-amber-400 focus:bg-white dark:focus:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 outline-none shadow-sm transition-all"
         />
         <span id="search-kbd" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-semibold text-slate-500 dark:text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">/</span>
@@ -345,24 +345,6 @@
             <div class="mk-accordion-inner px-1.5 pb-1.5 space-y-0.5" id="sidebar-collections-list"></div>
           </div>
         </div>
-
-        <!-- Card Accordion Expand / Collapse Control -->
-        <div class="flex gap-1.5 pt-1">
-          <button
-            id="sb-expand-all"
-            type="button"
-            class="flex-1 py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
-          >
-            Expand all
-          </button>
-          <button
-            id="sb-collapse-all"
-            type="button"
-            class="flex-1 py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors"
-          >
-            Collapse all
-          </button>
-        </div>
       </nav>
     </aside>
 
@@ -371,16 +353,15 @@
       <div class="w-full max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5 overflow-x-hidden">
         <!-- Quick Add Box -->
         <form id="quick-add-box" class="w-full max-w-2xl mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-keep overflow-hidden transition-shadow focus-within:shadow-keep-lg">
-          <div class="flex items-center px-3.5 py-2.5 gap-2">
+          <div class="flex items-center px-3 py-1.5 gap-2">
             <input
               id="qa-title"
               type="text"
-              placeholder="Add movie, series, or person..."
+              placeholder="Add"
               class="flex-1 min-w-0 min-h-[44px] bg-transparent text-base sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 outline-none"
             />
-            <button type="submit" class="min-h-[44px] min-w-[64px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold shrink-0 transition-colors">Add</button>
           </div>
-          <div id="qa-expanded" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div id="qa-expanded" class="hidden px-3 pb-3 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
             <div class="grid grid-cols-1 gap-2">
               <select id="qa-category" class="hidden rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-base sm:text-xs outline-none focus:border-amber-400">
                 <option value="auto">Auto-detect</option>
@@ -406,8 +387,19 @@
           </div>
         </form>
 
-        <!-- Active Filter Banner -->
-        <div id="filter-banner" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        <!-- Card Accordion Expand / Collapse Control + Active Filter Banner on Same Line -->
+        <div class="w-full max-w-2xl mx-auto flex items-center justify-between gap-2 -mt-2">
+          <!-- Active Filter Banner -->
+          <div id="filter-banner" class="flex flex-wrap items-center gap-2 text-xs min-w-0"></div>
+
+          <label for="sb-expand-toggle" aria-label="Expand all" class="inline-flex items-center justify-center min-h-[44px] px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-keep hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer transition-colors shrink-0">
+            <div class="relative inline-flex items-center shrink-0">
+              <input id="sb-expand-toggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-9 h-5 rounded-full bg-slate-300 dark:bg-slate-600 peer-checked:bg-amber-400 transition-colors"></div>
+              <div class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4"></div>
+            </div>
+          </label>
+        </div>
 
         <!-- Board Grid Container -->
         <div id="board-container" class="space-y-6"></div>
@@ -481,6 +473,7 @@
       </div>
     </div>
   </div>
+
   <!-- ===============================================================
        SETTINGS MODAL (TMDB API Key + Refresh All)
   ================================================================ -->
@@ -531,6 +524,7 @@
       </div>
     </div>
   </div>
+
   <!-- ===============================================================
        IMPORT / EXPORT MODAL
   ================================================================ -->
@@ -594,6 +588,7 @@
       </div>
     </div>
   </div>
+
   <!-- Full Working MediaKeep Script (TMDB-only + Manual Image & Source URLs) -->
   <script>
     (function () {
@@ -1060,7 +1055,7 @@
         return `
           <article class="rounded-2xl border shadow-keep overflow-hidden flex flex-col transition-all hover:shadow-keep-lg ${colorCls}" data-card-id="${escapeHtml(item.id)}">
             <!-- Card Accordion Header (Name) -->
-            <button type="button" data-card-accordion="${escapeHtml(item.id)}" aria-expanded="false"
+            <button type="button" data-card-accordion="${escapeHtml(item.id)}" aria-expanded="true"
               class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
               <div class="min-w-0 flex-1">
                 <h3 class="font-bold text-sm leading-snug truncate">${escapeHtml(item.title)}</h3>
@@ -1070,13 +1065,13 @@
                   ${item.rating ? `<span>• ★ ${escapeHtml(item.rating)}</span>` : ''}
                 </div>
               </div>
-              <svg class="w-4 h-4 shrink-0 mk-chevron" data-card-chevron="${escapeHtml(item.id)}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 shrink-0 mk-chevron is-open" data-card-chevron="${escapeHtml(item.id)}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
 
             <!-- Card Accordion Content -->
-            <div class="mk-accordion-content" data-card-panel="${escapeHtml(item.id)}">
+            <div class="mk-accordion-content is-open" data-card-panel="${escapeHtml(item.id)}">
               <div class="mk-accordion-inner">
                 <div class="relative aspect-[2/3] max-h-60 w-full bg-black/10 dark:bg-black/30 cursor-pointer overflow-hidden border-t border-black/5 dark:border-white/10" data-open-detail="${escapeHtml(item.id)}">
                   ${safeImg}
@@ -1090,8 +1085,46 @@
                   </button>
                 </div>
                 <div class="p-3 flex-1 flex flex-col gap-1.5">
-                  ${item.summary ? `<p class="text-xs opacity-80 mk-clamp-3">${escapeHtml(item.summary)}</p>` : ''}
+                  ${item.summary ? `<p class="text-xs opacity-80 mk-clamp-3" data-card-summary="${escapeHtml(item.id)}">${escapeHtml(item.summary)}</p>` : ''}
                   ${(item.labels && item.labels.length) ? `<div class="flex flex-wrap gap-1 pt-0.5">${item.labels.slice(0, 3).map((l) => `<span class="px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px] font-semibold">${escapeHtml(l)}</span>`).join('')}</div>` : ''}
+
+                  <!-- Inline Expandable Details Panel -->
+                  <div class="hidden pt-2.5 mt-1.5 border-t border-black/10 dark:border-white/10 space-y-2.5" data-card-details="${escapeHtml(item.id)}">
+                    <div class="space-y-1">
+                      <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60">Title</label>
+                      <input type="text" data-inline-title="${escapeHtml(item.id)}" value="${escapeHtml(item.title)}" placeholder="Title"
+                        class="w-full rounded-xl bg-white/85 dark:bg-slate-900/85 border border-black/15 dark:border-white/15 px-3 py-2 text-xs font-semibold outline-none focus:border-amber-400" />
+                    </div>
+                    <div class="grid grid-cols-1 gap-2">
+                      <div class="space-y-1">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60">Year</label>
+                        <input type="text" data-inline-year="${escapeHtml(item.id)}" value="${escapeHtml(item.year || '')}" placeholder="e.g. 2024"
+                          class="w-full rounded-xl bg-white/85 dark:bg-slate-900/85 border border-black/15 dark:border-white/15 px-3 py-2 text-xs outline-none focus:border-amber-400" />
+                      </div>
+                      <div class="space-y-1">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60">Image URL</label>
+                        <div class="flex gap-1.5">
+                          <input type="url" data-inline-img="${escapeHtml(item.id)}" value="${escapeHtml(item.imageUrl || '')}" placeholder="https://..."
+                            class="flex-1 min-w-0 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-black/15 dark:border-white/15 px-3 py-2 text-xs outline-none focus:border-amber-400" />
+                          <button type="button" data-inline-img-save="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-[11px] font-bold shrink-0 transition-colors">Save</button>
+                          <button type="button" data-inline-img-del="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0 transition-colors">Delete</button>
+                        </div>
+                      </div>
+                      <div class="space-y-1">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60">Source / Details Link</label>
+                        <div class="flex gap-1.5">
+                          <input type="url" data-inline-source="${escapeHtml(item.id)}" value="${escapeHtml(item.sourceUrl || '')}" placeholder="https://..."
+                            class="flex-1 min-w-0 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-black/15 dark:border-white/15 px-3 py-2 text-xs outline-none focus:border-amber-400" />
+                          <button type="button" data-inline-source-save="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-[11px] font-bold shrink-0 transition-colors">Save</button>
+                          <button type="button" data-inline-source-del="${escapeHtml(item.id)}" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-[11px] font-bold shrink-0 transition-colors">Delete</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-0.5">
+                      <button type="button" data-inline-save="${escapeHtml(item.id)}" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-sm transition-colors">Save details</button>
+                    </div>
+                  </div>
+
                   <div class="mt-auto pt-2 flex items-center justify-between border-t border-black/5 dark:border-white/10">
                     <div class="flex items-center gap-1">
                       ${linkBtn}
@@ -1156,54 +1189,185 @@
           };
         });
         container.querySelectorAll('[data-open-detail]').forEach((el) => {
-          el.onclick = () => openDetailModal(el.getAttribute('data-open-detail'));
-        });
-        container.querySelectorAll('[data-open-link]').forEach((el) => {
           el.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const href = el.getAttribute('data-open-link');
-            if (href) window.open(href, '_blank', 'noopener,noreferrer');
+            if (e.target.closest('[data-toggle-select], [data-toggle-pin], [data-toggle-save], [data-refresh-card], [data-open-link], [data-inline-save], [data-inline-img-save], [data-inline-img-del], [data-inline-source-save], [data-inline-source-del], [data-delete-item], [data-open-color]')) {
+              return;
+            }
+            const id = el.getAttribute('data-open-detail');
+            const details = container.querySelector(`[data-card-details="${id}"]`);
+            const summary = container.querySelector(`[data-card-summary="${id}"]`);
+            if (!details) return;
+            const willOpen = details.classList.contains('hidden');
+            details.classList.toggle('hidden', !willOpen);
+            if (summary) summary.classList.toggle('mk-clamp-3', !willOpen);
+            const btn = container.querySelector(`button[data-open-detail="${id}"]`);
+            if (btn) btn.textContent = willOpen ? 'Less' : 'Details';
           };
         });
-        container.querySelectorAll('[data-toggle-select]').forEach((el) => {
+        container.querySelectorAll('[data-inline-save]').forEach((el) => {
           el.onclick = (e) => {
             e.stopPropagation();
-            const item = state.items.find((i) => i.id === el.getAttribute('data-toggle-select'));
-            if (item) { item.selected = !item.selected; saveState(); renderAll(); }
+            const id = el.getAttribute('data-inline-save');
+            const item = state.items.find((i) => i.id === id);
+            if (!item) return;
+            const titleEl = container.querySelector(`[data-inline-title="${id}"]`);
+            const yearEl = container.querySelector(`[data-inline-year="${id}"]`);
+            const imgEl = container.querySelector(`[data-inline-img="${id}"]`);
+            const srcEl = container.querySelector(`[data-inline-source="${id}"]`);
+            if (titleEl && titleEl.value.trim()) item.title = titleEl.value.trim();
+            if (yearEl) item.year = yearEl.value.trim();
+            if (imgEl) item.imageUrl = imgEl.value.trim();
+            if (srcEl) item.sourceUrl = srcEl.value.trim();
+            saveState();
+            renderAll();
+            keepInlineDetailsOpen(id);
+            showUndoToast('Details saved');
+          };
+        });
+        const keepInlineDetailsOpen = (id) => {
+          const panel = $('board-container').querySelector(`[data-card-panel="${id}"]`);
+          const accBtn = $('board-container').querySelector(`[data-card-accordion="${id}"]`);
+          const chev = $('board-container').querySelector(`[data-card-chevron="${id}"]`);
+          const details = $('board-container').querySelector(`[data-card-details="${id}"]`);
+          const summary = $('board-container').querySelector(`[data-card-summary="${id}"]`);
+          const btn = $('board-container').querySelector(`button[data-open-detail="${id}"]`);
+          if (panel) panel.classList.add('is-open');
+          if (accBtn) accBtn.setAttribute('aria-expanded', 'true');
+          if (chev) chev.classList.add('is-open');
+          if (details) details.classList.remove('hidden');
+          if (summary) summary.classList.remove('mk-clamp-3');
+          if (btn) btn.textContent = 'Less';
+        };
+        container.querySelectorAll('[data-inline-img-save]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute('data-inline-img-save');
+            const item = state.items.find((i) => i.id === id);
+            const imgEl = container.querySelector(`[data-inline-img="${id}"]`);
+            if (!item || !imgEl) return;
+            const scrollY = window.scrollY;
+            item.imageUrl = imgEl.value.trim();
+            saveState();
+            renderAll();
+            keepInlineDetailsOpen(id);
+            window.scrollTo(0, scrollY);
+            showUndoToast('Image URL saved');
+          };
+        });
+        container.querySelectorAll('[data-inline-img-del]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute('data-inline-img-del');
+            const item = state.items.find((i) => i.id === id);
+            if (!item) return;
+            item.imageUrl = '';
+            saveState();
+            const card = $('board-container').querySelector(`[data-card-id="${id}"]`);
+            if (card) {
+              const imgInput = card.querySelector(`[data-inline-img="${id}"]`);
+              if (imgInput) imgInput.value = '';
+              const imgBox = card.querySelector(`[data-open-detail="${id}"]`);
+              const oldImg = imgBox && imgBox.querySelector('img');
+              if (oldImg) {
+                const ph = document.createElement('div');
+                ph.className = 'w-full h-full flex flex-col items-center justify-center p-4 text-center bg-black/5 dark:bg-white/5';
+                ph.innerHTML = `<span class="text-xs font-bold uppercase tracking-wider opacity-50">${escapeHtml(item.category)}</span><span class="mt-1 text-sm font-bold opacity-80 mk-clamp-2">${escapeHtml(item.title)}</span>`;
+                oldImg.replaceWith(ph);
+              }
+            }
+            showUndoToast('Image URL deleted');
+          };
+        });
+        container.querySelectorAll('[data-inline-source-save]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute('data-inline-source-save');
+            const item = state.items.find((i) => i.id === id);
+            const srcEl = container.querySelector(`[data-inline-source="${id}"]`);
+            if (!item || !srcEl) return;
+            const scrollY = window.scrollY;
+            item.sourceUrl = srcEl.value.trim();
+            saveState();
+            renderAll();
+            keepInlineDetailsOpen(id);
+            window.scrollTo(0, scrollY);
+            showUndoToast('Source link saved');
+          };
+        });
+        container.querySelectorAll('[data-inline-source-del]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute('data-inline-source-del');
+            const item = state.items.find((i) => i.id === id);
+            if (!item) return;
+            item.sourceUrl = '';
+            item.summary = '';
+            item.year = '';
+            item.rating = '';
+            saveState();
+            const card = $('board-container').querySelector(`[data-card-id="${id}"]`);
+            if (card) {
+              const srcInput = card.querySelector(`[data-inline-source="${id}"]`);
+              if (srcInput) srcInput.value = '';
+              const yearInput = card.querySelector(`[data-inline-year="${id}"]`);
+              if (yearInput) yearInput.value = '';
+              const linkEl = card.querySelector('[data-open-link]');
+              if (linkEl) linkEl.remove();
+              const summaryEl = card.querySelector(`[data-card-summary="${id}"]`);
+              if (summaryEl) summaryEl.remove();
+              const metaRow = card.querySelector(`[data-card-accordion="${id}"] .flex.items-center`);
+              if (metaRow) {
+                metaRow.innerHTML = `<span class="uppercase font-semibold">${escapeHtml(item.category)}</span>`;
+              }
+            }
+            showUndoToast('Source link & details deleted');
           };
         });
         container.querySelectorAll('[data-toggle-pin]').forEach((el) => {
           el.onclick = (e) => {
             e.stopPropagation();
-            const item = state.items.find((i) => i.id === el.getAttribute('data-toggle-pin'));
-            if (item) { item.pinned = !item.pinned; saveState(); renderAll(); }
+            const id = el.getAttribute('data-toggle-pin');
+            const item = state.items.find((i) => i.id === id);
+            if (item) {
+              const prevDetails = $('board-container').querySelector(`[data-card-details="${id}"]`);
+              const wasDetailsOpen = prevDetails && !prevDetails.classList.contains('hidden');
+              item.pinned = !item.pinned;
+              saveState();
+              renderAll();
+              if (wasDetailsOpen) keepInlineDetailsOpen(id);
+            }
+          };
+        });
+        container.querySelectorAll('[data-toggle-select]').forEach((el) => {
+          el.onclick = (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute('data-toggle-select');
+            const item = state.items.find((i) => i.id === id);
+            if (item) {
+              const prevDetails = $('board-container').querySelector(`[data-card-details="${id}"]`);
+              const wasDetailsOpen = prevDetails && !prevDetails.classList.contains('hidden');
+              item.selected = !item.selected;
+              saveState();
+              renderAll();
+              if (wasDetailsOpen) keepInlineDetailsOpen(id);
+            }
           };
         });
         container.querySelectorAll('[data-toggle-save]').forEach((el) => {
           el.onclick = (e) => {
             e.stopPropagation();
-            const item = state.items.find((i) => i.id === el.getAttribute('data-toggle-save'));
+            const id = el.getAttribute('data-toggle-save');
+            const item = state.items.find((i) => i.id === id);
             if (!item) return;
+            const scrollY = window.scrollY;
+            const prevDetails = $('board-container').querySelector(`[data-card-details="${id}"]`);
+            const wasDetailsOpen = prevDetails && !prevDetails.classList.contains('hidden');
             item.saved = !item.saved;
             saveState();
-            el.textContent = item.saved ? 'Saved' : 'Save';
-            el.title = item.saved ? 'Unsave card' : 'Save card';
-            el.className = `px-2 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-              item.saved
-                ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-                : 'bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15'
-            }`;
-            const refreshBtn = container.querySelector(`[data-refresh-card="${item.id}"]`);
-            if (refreshBtn) {
-              refreshBtn.disabled = !!item.saved;
-              refreshBtn.title = item.saved ? 'Saved cards cannot be refreshed' : 'Refresh this card from TMDB';
-              refreshBtn.className = `p-1.5 rounded-lg transition-colors ${
-                item.saved
-                  ? 'opacity-40 cursor-not-allowed bg-black/5 dark:bg-white/5'
-                  : 'bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15'
-              }`;
-            }
+            renderAll();
+            if (wasDetailsOpen) keepInlineDetailsOpen(id);
+            window.scrollTo(0, scrollY);
+            showUndoToast(item.saved ? 'Card saved' : 'Card unsaved');
           };
         });
         container.querySelectorAll('[data-refresh-card]').forEach((el) => {
@@ -1227,6 +1391,9 @@
               if (res && res.error) {
                 showUndoToast(res.error);
               } else if (res) {
+                const scrollY = window.scrollY;
+                const prevDetails = $('board-container').querySelector(`[data-card-details="${item.id}"]`);
+                const wasDetailsOpen = prevDetails && !prevDetails.classList.contains('hidden');
                 Object.assign(item, res);
                 saveState();
                 renderAll();
@@ -1236,6 +1403,15 @@
                 if (panel) panel.classList.add('is-open');
                 if (accBtn) accBtn.setAttribute('aria-expanded', 'true');
                 if (chev) chev.classList.add('is-open');
+                if (wasDetailsOpen) {
+                  const details = $('board-container').querySelector(`[data-card-details="${item.id}"]`);
+                  const summary = $('board-container').querySelector(`[data-card-summary="${item.id}"]`);
+                  const btn = $('board-container').querySelector(`button[data-open-detail="${item.id}"]`);
+                  if (details) details.classList.remove('hidden');
+                  if (summary) summary.classList.remove('mk-clamp-3');
+                  if (btn) btn.textContent = 'Less';
+                }
+                window.scrollTo(0, scrollY);
               }
             } catch (err) {
               showUndoToast('Refresh failed');
@@ -1466,7 +1642,8 @@
             imageUrl: imgPath ? 'https://image.tmdb.org/t/p/w500' + imgPath : item.imageUrl,
             sourceUrl: cleanUrl
           };
-            }
+        }
+
         // 2) IMDb link: imdb.com/(title|name)/(tt|nm)1234567
         const imdbMatch = cleanUrl.match(/imdb\.com\/(?:title|name)\/((?:tt|nm)\d+)/i);
         if (imdbMatch) {
@@ -1604,10 +1781,6 @@
                   // Google Keep checklist notes (listContent array)
                   if (Array.isArray(x.listContent) && x.listContent.length) {
                     const cat = guessCat();
-                    const noteLabel = noteTitle.toLowerCase();
-                    if (noteLabel && !(state.customLabels || []).includes(noteLabel)) {
-                      state.customLabels = [...(state.customLabels || []), noteLabel];
-                    }
                     x.listContent.forEach((entry) => {
                       const entryTitle = String(entry && entry.text ? entry.text : '').trim();
                       if (!entryTitle) return;
@@ -1616,7 +1789,7 @@
                         title: entryTitle,
                         year: '',
                         category: cat,
-                        labels: noteLabel ? [noteLabel] : [],
+                        labels: [],
                         selected: !!(entry && entry.isChecked),
                         pinned: !!(x.pinned || x.isPinned),
                         archived: false,
@@ -1635,16 +1808,12 @@
                     : '';
                   const finalTitle = noteTitle || fallbackTitle;
                   if (!finalTitle) return;
-                  const noteLabel = finalTitle.toLowerCase();
-                  if (noteLabel && !(state.customLabels || []).includes(noteLabel)) {
-                    state.customLabels = [...(state.customLabels || []), noteLabel];
-                  }
                   items.push({
                     id: x.id || uid(),
                     title: finalTitle,
                     year: String(x.year || x.Year || ''),
                     category: guessCat(),
-                    labels: noteLabel ? [noteLabel] : [],
+                    labels: [],
                     selected: !!x.selected,
                     pinned: !!(x.pinned || x.isPinned),
                     archived: !!(x.archived || x.isArchived),
@@ -1732,14 +1901,7 @@
               : '';
             let importLabel = fileLabel;
             if (!importLabel) {
-              // Create a new separate label for pasted imports without a filename
-              const existingLabels = new Set([
-                ...(state.customLabels || []),
-                ...state.items.flatMap((i) => i.labels || [])
-              ]);
-              let n = 1;
-              while (existingLabels.has(`imported-${n}`)) n++;
-              importLabel = `imported-${n}`;
+              importLabel = 'imported';
             }
             if (!(state.customLabels || []).includes(importLabel)) {
               state.customLabels = [...(state.customLabels || []), importLabel];
@@ -1770,6 +1932,7 @@
                 : `All ${incoming.length} items are already in your list (tagged "${importLabel}").`;
             }
             lastImportFileName = '';
+            if ($('io-paste-input')) $('io-paste-input').value = '';
             status.className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
             saveState();
             renderAll();
@@ -1945,6 +2108,33 @@
           $('sidebar-backdrop').classList.add('hidden');
         };
 
+        // Sidebar accordions (Labels & Collections)
+        document.querySelectorAll('[data-sb-group]').forEach((btn) => {
+          btn.onclick = () => {
+            const group = btn.getAttribute('data-sb-group');
+            const panel = $('sb-group-' + group);
+            const chev = document.querySelector(`[data-sb-chevron="${group}"]`);
+            if (panel) panel.classList.toggle('is-open');
+            if (chev) chev.classList.toggle('is-open');
+          };
+        });
+
+        // Expand / Collapse all card accordions toggle switch
+        if ($('sb-expand-toggle')) {
+          $('sb-expand-toggle').onchange = (e) => {
+            const expand = !!e.target.checked;
+            document.querySelectorAll('[data-card-panel]').forEach((panel) => {
+              panel.classList.toggle('is-open', expand);
+            });
+            document.querySelectorAll('[data-card-accordion]').forEach((btn) => {
+              btn.setAttribute('aria-expanded', expand ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-card-chevron]').forEach((chev) => {
+              chev.classList.toggle('is-open', expand);
+            });
+          };
+        }
+
         // Search
         $('search-input').oninput = (e) => {
           state.search = e.target.value;
@@ -1975,10 +2165,14 @@
         }
         $('quick-add-box').onsubmit = (e) => {
           e.preventDefault();
-          const title = $('qa-title').value.trim();
-          if (!title) return;
-          const rawCat = $('qa-category').value;
-          const typedLabels = $('qa-labels').value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+          const titleEl = $('qa-title');
+          const title = titleEl ? titleEl.value.trim() : '';
+          if (!title) {
+            if (titleEl) titleEl.focus();
+            return;
+          }
+          const rawCat = $('qa-category') ? $('qa-category').value : 'auto';
+          const typedLabels = ($('qa-labels') ? $('qa-labels').value : '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
           const labels = typedLabels.length ? typedLabels : ['default'];
           if (!typedLabels.length && !(state.customLabels || []).includes('default')) {
             state.customLabels = ['default', ...(state.customLabels || [])];
@@ -1993,8 +2187,8 @@
             pinned: false,
             archived: false,
             color: 'default',
-            imageUrl: $('qa-image-url').value.trim(),
-            sourceUrl: $('qa-source-url').value.trim(),
+            imageUrl: $('qa-image-url') ? $('qa-image-url').value.trim() : '',
+            sourceUrl: $('qa-source-url') ? $('qa-source-url').value.trim() : '',
             summary: '',
             rating: '',
             note: ''
@@ -2002,11 +2196,11 @@
           state.items.unshift(item);
           saveState();
           renderAll();
-          $('qa-title').value = '';
-          $('qa-labels').value = '';
-          $('qa-image-url').value = '';
-          $('qa-source-url').value = '';
-          $('qa-expanded').classList.add('hidden');
+          if (titleEl) titleEl.value = '';
+          if ($('qa-labels')) $('qa-labels').value = '';
+          if ($('qa-image-url')) $('qa-image-url').value = '';
+          if ($('qa-source-url')) $('qa-source-url').value = '';
+          if ($('qa-expanded')) $('qa-expanded').classList.add('hidden');
           if (state.tmdbKey) {
             lookupTMDB(item, rawCat === 'auto').then((res) => {
               if (res && !res.error) {
@@ -2017,161 +2211,6 @@
             }).catch(() => {});
           }
         };
-
-        // Detail modal handlers
-        $('dm-close').onclick = () => $('detail-modal').classList.add('hidden');
-        $('detail-modal').onclick = (e) => { if (e.target.id === 'detail-modal') $('detail-modal').classList.add('hidden'); };
-        $('dm-title-input').onchange = () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (item) { item.title = $('dm-title-input').value.trim() || item.title; saveState(); renderAll(); }
-        };
-        $('dm-category-select').onchange = () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (item) { item.category = $('dm-category-select').value; $('dm-category-badge').textContent = item.category; saveState(); renderAll(); }
-        };
-        $('dm-year-input').onchange = () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (item) { item.year = $('dm-year-input').value.trim(); saveState(); renderAll(); }
-        };
-        $('dm-toggle-img-url').onclick = () => $('dm-img-url-panel').classList.toggle('hidden');
-        $('dm-image-url-save').onclick = () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (item) { item.imageUrl = $('dm-image-url-input').value.trim(); saveState(); openDetailModal(item.id); renderAll(); }
-        };
-        $('dm-image-url-clear').onclick = () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (item) { item.imageUrl = ''; $('dm-image-url-input').value = ''; saveState(); openDetailModal(item.id); renderAll(); }
-        };
-
-        $('dm-source-url-save').onclick = async () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (!item) return;
-          const url = $('dm-source-url-input').value.trim();
-          item.sourceUrl = url;
-          saveState();
-          if (!url) {
-            openDetailModal(item.id);
-            renderAll();
-            return;
-          }
-          $('dm-error-box').classList.add('hidden');
-          $('dm-loading').classList.remove('hidden');
-          $('dm-loading').classList.add('flex');
-          try {
-            const res = await lookupBySourceUrl(url, item);
-            if (res && res.error) {
-              $('dm-error-text').textContent = res.error;
-              $('dm-error-box').classList.remove('hidden');
-            } else if (res && !res.unsupported) {
-              Object.assign(item, res);
-              saveState();
-            }
-          } catch (err) {
-            $('dm-error-text').textContent = err.message || 'Could not fetch details from link.';
-            $('dm-error-box').classList.remove('hidden');
-          } finally {
-            $('dm-loading').classList.add('hidden');
-            $('dm-loading').classList.remove('flex');
-            openDetailModal(item.id);
-            renderAll();
-          }
-        };
-        $('dm-source-url-clear').onclick = () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (item) { item.sourceUrl = ''; $('dm-source-url-input').value = ''; saveState(); openDetailModal(item.id); renderAll(); }
-        };
-        $('dm-refetch-btn').onclick = async () => {
-          const item = state.items.find((i) => i.id === activeModalId);
-          if (!item) return;
-          $('dm-loading').classList.remove('hidden');
-          $('dm-loading').classList.add('flex');
-          try {
-            const res = await lookupTMDB(item);
-            if (res.error) {
-              $('dm-error-text').textContent = res.error;
-              $('dm-error-box').classList.remove('hidden');
-            } else {
-              Object.assign(item, res);
-              saveState();
-              openDetailModal(item.id);
-              renderAll();
-            }
-          } catch (err) {
-            $('dm-error-text').textContent = err.message || 'Lookup failed';
-            $('dm-error-box').classList.remove('hidden');
-          } finally {
-            $('dm-loading').classList.add('hidden');
-            $('dm-loading').classList.remove('flex');
-          }
-        };
-
-        // Close color popover on outside click
-        document.addEventListener('click', (e) => {
-          if (!$('color-popover').contains(e.target) && !e.target.closest('[data-open-color]')) {
-            $('color-popover').classList.add('hidden');
-          }
-        });
-
-        // Sidebar accordions
-        document.querySelectorAll('[data-sb-group]').forEach((btn) => {
-          btn.onclick = () => {
-            const g = btn.getAttribute('data-sb-group');
-            $('sb-group-' + g).classList.toggle('is-open');
-            btn.querySelector('[data-sb-chevron="' + g + '"]').classList.toggle('is-open');
-          };
-        });
-
-        // Expand / Collapse all card accordions
-        const setAllCardAccordions = (open) => {
-          document.querySelectorAll('[data-card-panel]').forEach((panel) => {
-            panel.classList.toggle('is-open', open);
-          });
-          document.querySelectorAll('[data-card-accordion]').forEach((btn) => {
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          });
-          document.querySelectorAll('[data-card-chevron]').forEach((chev) => {
-            chev.classList.toggle('is-open', open);
-          });
-        };
-        if ($('sb-expand-all')) $('sb-expand-all').onclick = () => setAllCardAccordions(true);
-        if ($('sb-collapse-all')) $('sb-collapse-all').onclick = () => setAllCardAccordions(false);
-
-        // Add custom Browse category
-        const addBrowse = () => {
-          const inp = $('sb-add-browse-input');
-          if (!inp) return;
-          const label = inp.value.trim();
-          if (!label) return;
-          const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-          if (!id) { inp.value = ''; return; }
-          if ((state.hiddenCategories || []).includes(id)) {
-            browseHistory.undo.push(snapshotBrowse());
-            browseHistory.redo = [];
-            state.hiddenCategories = state.hiddenCategories.filter((x) => x !== id);
-            inp.value = '';
-            saveState();
-            renderAll();
-            return;
-          }
-          if (getAllCategories().some((c) => c.id === id)) { inp.value = ''; return; }
-          browseHistory.undo.push(snapshotBrowse());
-          browseHistory.redo = [];
-          state.customCategories = [...(state.customCategories || []), { id, label }];
-          inp.value = '';
-          saveState();
-          renderAll();
-        };
-        if ($('sb-add-browse-btn')) $('sb-add-browse-btn').onclick = addBrowse;
-        if ($('sb-add-browse-input')) $('sb-add-browse-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addBrowse(); } };
-        if ($('sb-browse-undo')) {
-          $('sb-browse-undo').onclick = () => {
-            if (!browseHistory.undo.length) return;
-            browseHistory.redo.push(snapshotBrowse());
-            applyBrowseSnapshot(browseHistory.undo.pop());
-            saveState();
-            renderAll();
-          };
-        }
         if ($('sb-browse-redo')) {
           $('sb-browse-redo').onclick = () => {
             if (!browseHistory.redo.length) return;
@@ -2242,4 +2281,3 @@
 </body>
 </html>
 ```
- 
