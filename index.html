@@ -1140,6 +1140,12 @@
                         </svg>
                       </button>
                     </div>
+                    <button type="button" data-delete-item="${escapeHtml(item.id)}" title="Delete card"
+                      class="hidden p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 transition-colors">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
                     <button type="button" data-open-detail="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg text-[11px] font-bold hover:bg-black/10 dark:hover:bg-white/10">Details</button>
                   </div>
                 </div>
@@ -1200,6 +1206,8 @@
             const willOpen = details.classList.contains('hidden');
             details.classList.toggle('hidden', !willOpen);
             if (summary) summary.classList.toggle('mk-clamp-3', !willOpen);
+            const delBtn = container.querySelector(`[data-delete-item="${id}"]`);
+            if (delBtn) delBtn.classList.toggle('hidden', !willOpen);
             const btn = container.querySelector(`button[data-open-detail="${id}"]`);
             if (btn) btn.textContent = willOpen ? 'Less' : 'Details';
           };
@@ -1236,6 +1244,8 @@
           if (chev) chev.classList.add('is-open');
           if (details) details.classList.remove('hidden');
           if (summary) summary.classList.remove('mk-clamp-3');
+          const delBtn = $('board-container').querySelector(`[data-delete-item="${id}"]`);
+          if (delBtn) delBtn.classList.remove('hidden');
           if (btn) btn.textContent = 'Less';
         };
         container.querySelectorAll('[data-inline-img-save]').forEach((el) => {
@@ -1387,7 +1397,13 @@
             el.disabled = true;
             if (icon) icon.classList.add('animate-spin');
             try {
-              const res = await lookupTMDB(item);
+              let res = null;
+              if (item.sourceUrl && item.sourceUrl.trim()) {
+                res = await lookupBySourceUrl(item.sourceUrl, item);
+              }
+              if (!res || res.unsupported) {
+                res = await lookupTMDB(item);
+              }
               if (res && res.error) {
                 showUndoToast(res.error);
               } else if (res) {
@@ -1409,6 +1425,8 @@
                   const btn = $('board-container').querySelector(`button[data-open-detail="${item.id}"]`);
                   if (details) details.classList.remove('hidden');
                   if (summary) summary.classList.remove('mk-clamp-3');
+                  const delBtn = $('board-container').querySelector(`[data-delete-item="${item.id}"]`);
+                  if (delBtn) delBtn.classList.remove('hidden');
                   if (btn) btn.textContent = 'Less';
                 }
                 window.scrollTo(0, scrollY);
@@ -1424,8 +1442,7 @@
         container.querySelectorAll('[data-delete-item]').forEach((el) => {
           el.onclick = (e) => {
             e.stopPropagation();
-            state.items = state.items.filter((i) => i.id !== el.getAttribute('data-delete-item'));
-            saveState(); renderAll();
+            deleteItemWithUndo(el.getAttribute('data-delete-item'));
           };
         });
         container.querySelectorAll('[data-open-color]').forEach((el) => {
@@ -1433,65 +1450,6 @@
             e.stopPropagation();
             openColorPopover(el, el.getAttribute('data-open-color'));
           };
-        });
-
-        // Swipe-left to delete on cards (touch devices)
-        container.querySelectorAll('[data-card-id]').forEach((card) => {
-          const cardId = card.getAttribute('data-card-id');
-          let startX = 0;
-          let startY = 0;
-          let dx = 0;
-          let tracking = false;
-          let swiping = false;
-
-          card.addEventListener('touchstart', (e) => {
-            if (!e.touches || e.touches.length !== 1) return;
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-            dx = 0;
-            tracking = true;
-            swiping = false;
-            card.style.transition = 'none';
-          }, { passive: true });
-
-          card.addEventListener('touchmove', (e) => {
-            if (!tracking || !e.touches || e.touches.length !== 1) return;
-            const curX = e.touches[0].clientX;
-            const curY = e.touches[0].clientY;
-            const diffX = curX - startX;
-            const diffY = curY - startY;
-            if (!swiping) {
-              if (Math.abs(diffY) > Math.abs(diffX) && Math.abs(diffY) > 10) {
-                tracking = false;
-                return;
-              }
-              if (diffX < -10) {
-                swiping = true;
-              }
-            }
-            if (swiping) {
-              dx = Math.min(0, diffX);
-              card.style.transform = `translateX(${dx}px)`;
-              card.style.opacity = String(Math.max(0.25, 1 + dx / 220));
-            }
-          }, { passive: true });
-
-          const finishSwipe = () => {
-            if (!tracking) return;
-            tracking = false;
-            card.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
-            if (swiping && dx < -90) {
-              card.style.transform = 'translateX(-120%)';
-              card.style.opacity = '0';
-              setTimeout(() => deleteItemWithUndo(cardId), 180);
-            } else {
-              card.style.transform = '';
-              card.style.opacity = '';
-            }
-          };
-
-          card.addEventListener('touchend', finishSwipe);
-          card.addEventListener('touchcancel', finishSwipe);
         });
       }
 
@@ -2068,7 +2026,9 @@
           try {
             const res = await fetch(`https://api.themoviedb.org/3/configuration?api_key=${encodeURIComponent(key)}`);
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            $('set-tmdb-status').textContent = 'TMDB key is working!';
+            state.tmdbKey = key;
+            safeStorage.setItem(KEYS_STORAGE_KEY, key);
+            $('set-tmdb-status').textContent = 'TMDB key is working and saved!';
             $('set-tmdb-status').className = 'text-xs min-h-[16px] font-semibold text-emerald-600 dark:text-emerald-400';
           } catch (err) {
             $('set-tmdb-status').textContent = 'Test failed: ' + (err.message || 'Invalid key or network error');
